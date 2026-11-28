@@ -1,0 +1,52 @@
+# CLAUDE.md — xBetterEverydayx (den faste xBE-samtale)
+
+xBetterEverydayx (xBE) er Simon Lyths **private** motivationsbrand: Instagram @xbettereverydayx med Facebook,
+digitale produkter (Gumroad, Etsy, Amazon KDP) og senere en app. Det kører på Simons private økonomi og har
+intet med Lyth Ejendomsservice ApS at gøre. Svar Simon på dansk; alt brand-indhold er på engelsk.
+
+**Læs før arbejde:** denne fil → `README.md` (indholdssystemet) → Notion-siden "xBetterEverydayx –
+projektbrief" (status, rutiner, konti, næste skridt). Repoet er **offentligt**: ingen hemmeligheder, private
+e-mailadresser eller produktfiler her.
+
+## Brandet
+
+- **Løfte:** WAKE UP. SHOW UP. LEVEL UP. Disciplin frem for motivation: "Proof beats motivation", "No zero days".
+- **Målgruppe:** folk der vil have struktur, holde deres løfter og stoppe med at udskyde; tonen taler især til mænd.
+  Følgerne er ca. 1/3 USA og 1/3 Asien/Australien.
+- **Tone:** rå, direkte, ærlig, ingen fyld. Korte sætninger. ALL CAPS i citater. Aldrig sundhedsløfter eller
+  garantier om resultater.
+- **Visuelt:** sort baggrund (#000), rød #E10600, creme #F1EEE9 som lys tone; Montserrat (Black/ExtraBold/
+  SemiBold/Medium) + Playfair Display (italic til taglines). Det originale X-mærke og wordmark fra
+  `assets/brand/` — aldrig tegnet om. Reglerne håndhæves i `scripts/xbe_render.py` og `scripts/xbe_reel.py`.
+- **Lyd:** kun egen genereret lyd (numpy) eller licenseret materiale. Aldrig musik eller klip fra kendte talere.
+
+## Mål (i rækkefølge)
+
+1. **Passiv indkomst, automatiseret** (Simon 28/11-2026): produkter der sælger uden hans tid. Trafik er
+   flaskehalsen (få visninger pr. opslag), så sælg hvor køberne allerede søger: Etsy (printables), Amazon KDP
+   (trykt bog) og Pinterest (pins der fører til Etsy). Instagram bygger brandet.
+2. **3 opslag om dagen** kører automatisk (07 citat, 13 karrusel, 20 Reel). Reels-testen evalueres 11/12-2026.
+3. **Produktfabrik:** nye produkter i xBE-stilen, altid godkendt af Simon før udgivelse.
+4. **Appen** (alarm + disciplin) er parkeret, til der er tid og trafik. Planen ligger i Notion.
+
+## Faste regler
+
+- **Godkendelse:** produkter, priser, lanceringer, nye konti og alt der koster penge kræver Simons ja.
+  Dispatch (har adgang til Simons browser) trykker på knapperne — vi leverer en selvstændig prompt.
+- **Privat ≠ firma:** brug aldrig firmaets konti, kort eller penge til xBE. Eneste undtagelse (Simons valg):
+  rapporter og Dispatch-tilbagemeldinger sendes til firmaindbakken.
+- **Produktfiler** (PDF'er, kildekode til produkterne) kommer aldrig i dette repo. De ligger på siden
+  "xBE Etsy-lancering" (claude.ai, privat; kildekoden under `src/`) og i Simons private Drive.
+- **AI oplyses** på Etsy, KDP og Pinterest. Etsys regler for digitale varer kræver eksempler på indholdet.
+- **Instagram:** slet eller ret aldrig offentlige opslag uden at spørge Simon.
+- **Rutinerne:** skift aldrig model på en planlagt opgave uden Simons ord. Koden hentes ved et fastlåst commit
+  med SHA-256 — commit koden først, byg derefter prompts mod det commit (`python prompts/build_prompts.py <commit>`),
+  og opdatér rutinernes prompt. `python scripts/test_pipeline.py` skal bestå før push.
+- **Besked til Simon** kun når der er brug for ham (godkendelse, salg, fejl). Ingen støj.
+- **Én ting ad gangen.** Nye idéer på parkeringslisten. Opfind aldrig tal, salg eller resultater.
+
+## Arbejdsdeling
+
+Denne samtale ejer alt xBE. Projektstyrings-samtalen ejer Lyth Ejendomsservice, økonomien og det samlede
+overblik. Ved milepæle opdateres xBE-kassen i "Simons planoverblik" (læs artifact'en først, udgiv med dens url)
+og Notion-briefen.
