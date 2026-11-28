@@ -37,7 +37,10 @@ e-mailadresser eller produktfiler her.
   rapporter og Dispatch-tilbagemeldinger sendes til firmaindbakken.
 - **Produktfiler** (PDF'er, kildekode til produkterne) kommer aldrig i dette repo. De ligger på siden
   "xBE Etsy-lancering" (claude.ai, privat; kildekoden under `src/`) og i Simons private Drive.
-- **AI oplyses** på Etsy, KDP og Pinterest. Etsys regler for digitale varer kræver eksempler på indholdet.
+- **AI oplyses kun, hvor platformen kræver det** (Simon 28/11-2026): Etsy (feltet "How is this made" og
+  beskrivelsen) og KDP (kun til Amazon). Ikke på Pinterest, YouTube, TikTok, Instagram eller Facebook — vores
+  opslag er kodegenereret tekstgrafik, ikke realistisk AI-indhold. Lyv aldrig, hvis nogen spørger direkte.
+  Etsys regler for digitale varer kræver eksempler på indholdet.
 - **Instagram:** slet eller ret aldrig offentlige opslag uden at spørge Simon.
 - **Rutinerne:** skift aldrig model på en planlagt opgave uden Simons ord. Koden hentes ved et fastlåst commit
   med SHA-256 — commit koden først, byg derefter prompts mod det commit (`python prompts/build_prompts.py <commit>`),
