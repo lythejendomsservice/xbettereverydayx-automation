@@ -14,7 +14,7 @@ import io
 
 def _load_logo_b64() -> str:
     """Load logo base64 from assets/logo_b64.txt."""
-    logo_b64_path = os.path.join(os.path.dirname(__file__), "..", "assets", "logo_b64.txt")
+    logo_b64_path = os.path.join(os.path.dirname(__file__), "logo_b64.txt")
     with open(logo_b64_path) as f:
         return f.read().strip()
 

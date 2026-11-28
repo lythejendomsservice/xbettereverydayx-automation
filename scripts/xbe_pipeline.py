@@ -5,7 +5,8 @@ commit, check them against a SHA-256 in the task prompt, and exec them in the wo
 text; everything deterministic runs here, in code:
 
     prepare(slot)            -> guard + history; returns whether to stop and the last 30 posts (short form)
-    publish(content, slot)   -> guard again, render + quality control, upload, Instagram, verify, Facebook
+    publish(content, slot)   -> guard again, render + quality control, upload, Instagram, verify, Facebook,
+                                Pinterest (early + midday; the early run also posts the day's product pin)
     finish(slot)             -> Reels only: continue a Reel that publish() left at "processing"/"facebook_pending"
 
 The evening slot is a Reel (Simon 26/11-2026): the quote as a 9:16 video with sound made by the system
@@ -28,8 +29,10 @@ not by the model's judgement:
 Needs (from the workbench / renderer_inline.py): run_composio_tool, upload_local_file, render,
 full_caption, history_from_captions.
 """
+import base64
 import contextlib
 import datetime as _dt
+import hashlib
 import io
 import json
 import os
@@ -47,6 +50,54 @@ PRODUCTS = {
     "circle audit": "https://xbettereverydayx.gumroad.com/l/wzidk",
     "discipline reset": "https://xbettereverydayx.gumroad.com/l/discipline-reset",  # live 27/11-2026 (Dispatch)
 }
+# Pinterest (Simon 28/11-2026): the early quote and the first slide of the midday carousel go out as pins after a
+# verified Instagram post, and the early run adds one product pin a day (assets/pins/, 12 pins, each posted once).
+# The Reel follows later. Pinterest is a search engine for buyers, so the pins link to Etsy.
+PIN_ACCOUNT = "pinterest_fand-whiles"
+PIN_BOARDS = {"quotes": "1040964970061175775",    # Discipline & Self-Improvement
+              "products": "1040964970061175774",  # Habit Trackers & Printables
+              "nozero": "1040964970061175777"}    # No Zero Days
+ETSY = {
+    "discipline reset": "https://www.etsy.com/listing/4627520403/30-day-discipline-challenge-workbook",
+    "no zero days": "https://www.etsy.com/listing/4627644079/no-zero-days-365-day-habit-tracker",
+    "2027 habit tracker": "https://www.etsy.com/listing/4627644951/2027-habit-tracker-printable-monthly",
+}
+PIN_SLOTS = ("early", "midday")
+PIN_AI_NOTE = "Created by xBetterEverydayx with the help of AI tools."
+PRODUCT_PINS_START = _dt.date(2026, 11, 29)  # day 0 posts PRODUCT_PINS[0]; after the last one: no more product pins
+_RS = ("Printable 30-day self-discipline workbook: one hard thing a day, a daily check-in, weekly reflections and a "
+       "No Zero Days tracker. Instant PDF download in US Letter and A4. Print it or fill it in on your tablet.")
+_NZD = ("Undated 365-day habit tracker: pick one daily non-negotiable and log it every night for a year. Monthly logs, "
+        "a 365-box year grid, streak log and quarterly reviews. Instant PDF download in US Letter and A4.")
+_HT = ("Dated 2027 monthly habit tracker: every month of 2027 on one page with room for 10 habits, plus monthly "
+       "reviews and a year calendar. Instant PDF download in US Letter and A4. Start the new year with a plan.")
+# file, sha256 (the image is checked like the code), board, Etsy listing, title, description. Interleaved by product.
+PRODUCT_PINS = [
+    ("pin_rs_1.jpg", "2365862887a17c9d4a0cdd37d7aae739564d9f40ebd8edf11fe5ad7b56b624eb", "products", "discipline reset",
+     "The 30-Day Discipline Reset: Printable Self-Discipline Workbook", _RS),
+    ("pin_ht_1.jpg", "d0904e8a5c87a24c453f3b2901e71ec4166ccdae04bf7099e10b7d6311dbbe65", "products", "2027 habit tracker",
+     "2027 Habit Tracker Printable: Monthly Habit Tracker PDF, January to December", _HT),
+    ("pin_nzd_1.jpg", "419c0fd7cb7e8088da4532ab99d6839302ebae3fbd59cfdd0fca69f3debb2c82", "products", "no zero days",
+     "No Zero Days: Printable 365-Day Habit Tracker, Undated", _NZD),
+    ("pin_rs_2.jpg", "9b9d041eded7c6373bec8602c8f97e4f149cecb38245bf874b4b7cc79111a932", "quotes", "discipline reset",
+     "Motivation fades. Proof doesn't. A 30-day discipline challenge you can print", _RS),
+    ("pin_ht_2.jpg", "2a69c166e7f112c8b68cd01d30fae5b9b2de27ad50852a0a8d1415e1e8b3efd7", "products", "2027 habit tracker",
+     "What gets tracked gets done: 2027 habit tracker printable", _HT),
+    ("pin_nzd_2.jpg", "27d43a5040fa6314173c4af1cbab6b0f46c713d62f90ac2de3e46ecfe97f5467", "nozero", "no zero days",
+     "Stop starting over: track one habit for a year, never a zero day", _NZD),
+    ("pin_rs_3.jpg", "c20abb96265aa3920667f615427a508e6f931ec85eb5e15a864be7d74dffef7a", "products", "discipline reset",
+     "What's inside the 30-Day Discipline Reset workbook", _RS),
+    ("pin_ht_3.jpg", "cfa368e617fde814dc7dd2d806b2972e00cce90aa031b8b8c2a8c9a5f538f77a", "products", "2027 habit tracker",
+     "What's inside the 2027 Habit Tracker: 12 dated monthly trackers", _HT),
+    ("pin_nzd_3.jpg", "eec87a0b3e196a2bc1ee759949eff57d79ddf2f1a3510332d0c2d6a1e61afa8b", "nozero", "no zero days",
+     "What's inside the No Zero Days 365-day tracker", _NZD),
+    ("pin_rs_4.jpg", "35996993e5cd68bc609fafd5087cb55fac142fcd638da515577a40915d479dc8", "products", "discipline reset",
+     "One challenge a day for 30 days: printable discipline workbook", _RS),
+    ("pin_ht_4.jpg", "00b8f93f3e4e42dd2d04381e9736c2493cae53cd58624ed7f5582c2a471938c8", "products", "2027 habit tracker",
+     "Every month of 2027 on one page: printable habit tracker", _HT),
+    ("pin_nzd_4.jpg", "ccedc5d3541c6d63dbb1aab65df85494cd023b0492863aded59403c4b669e524", "nozero", "no zero days",
+     "One line a day: the simplest habit tracker for a whole year", _NZD),
+]
 GUMROAD_URL = PRODUCTS["circle audit"]
 STORE_URL = "https://xbettereverydayx.gumroad.com"  # the bio link should be the store, so every product is one tap away
 REPO_RAW = "https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/"
@@ -385,6 +436,89 @@ def _publish_facebook(slot, caption, up):
         return f"ok after one retry {r.get('post_id') or r.get('id')} (first error: {ex})"
 
 
+# ---------------------------------------------------------------- Pinterest
+# Runs only after a verified Instagram post and never changes "ok": a Pinterest problem is reported, not retried
+# blindly. Before the one retry it checks whether the pin went out anyway (same rule as Instagram and Facebook).
+
+def pin_text(caption):
+    """Title, description and Etsy/Gumroad link for a pin made from an Instagram caption."""
+    lines = [ln.strip() for ln in caption.split("\n")]
+    body = [ln for ln in lines if ln and not ln.startswith("#") and not ln.endswith("Link in bio.")]
+    title = body[0] if body else "xBetterEverydayx"
+    if len(title) > 100:
+        title = title[:99].rsplit(" ", 1)[0] + "…"
+    low = caption.lower()
+    link = PRODUCTS["circle audit"] if "circle audit" in low else ETSY["discipline reset"]
+    desc = " ".join(body[1:] + ["Daily discipline for people who are done waiting for motivation.", PIN_AI_NOTE])
+    if len(desc) > 800:
+        desc = desc[:799].rsplit(" ", 1)[0] + "…"
+    return title, desc, link
+
+
+def _pin_created_at(p):
+    ts = str(p.get("created_at") or "")
+    try:
+        t = _dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=_dt.timezone.utc)
+
+
+def _board_pins(board, n=25):
+    data = _call("PINTEREST_LIST_PINS", {"board_id": PIN_BOARDS[board], "page_size": n}, PIN_ACCOUNT)
+    return (data.get("items") if isinstance(data, dict) else None) or _items(data)
+
+
+def _pin_just_created(board, title):
+    now = _dt.datetime.now(_dt.timezone.utc)
+    for p in _board_pins(board, 5):
+        t = _pin_created_at(p)
+        if p.get("title") == title or (t and now - t < JUST_NOW):
+            return p.get("id") or True
+    return None
+
+
+def _create_pin(board, image_bytes, title, desc, link, alt):
+    args = {"board_id": PIN_BOARDS[board], "title": title, "description": desc, "link": link,
+            "alt_text": (alt or title)[:500], "ai_disclosure_values": ["AI_MODIFIED"],
+            "media_source": {"source_type": "image_base64", "content_type": "image/jpeg",
+                             "data": base64.b64encode(image_bytes).decode("ascii")}}
+    try:
+        return f"ok {_call('PINTEREST_CREATE_PIN', args, PIN_ACCOUNT).get('id')}"
+    except Exception as ex:  # noqa: BLE001
+        time.sleep(5)
+        found = _pin_just_created(board, title)
+        if found:
+            return f"ok (pinned despite an error: {ex})"
+        return f"ok after one retry {_call('PINTEREST_CREATE_PIN', args, PIN_ACCOUNT).get('id')} (first error: {ex})"
+
+
+def _publish_pinterest(caption, image_path, alt):
+    title, desc, link = pin_text(caption)
+    with open(image_path, "rb") as f:
+        return _create_pin("quotes", f.read(), title, desc, link, alt)
+
+
+def product_pin_for(day):
+    """Today's product pin, or None when the 12 pins have all had their day."""
+    i = (day - PRODUCT_PINS_START).days
+    return PRODUCT_PINS[i] if 0 <= i < len(PRODUCT_PINS) else None
+
+
+def _product_pin(commit):
+    """One product pin a day from assets/pins/ (early run). Skips when today's pin is already on its board."""
+    pin = product_pin_for(now_cph().date())
+    if not pin:
+        return "none (all product pins posted)"
+    fname, sha, board, product, title, desc = pin
+    if any(p.get("title") == title for p in _board_pins(board)):
+        return f"skipped ({fname} is already pinned)"
+    data = requests.get(REPO_RAW + commit + "/assets/pins/" + fname, timeout=60).content
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise RuntimeError(f"{fname}: hash mismatch - not pinned")
+    return _create_pin(board, data, title, desc + " " + PIN_AI_NOTE, ETSY[product], title) + f" {fname}"
+
+
 # ---------------------------------------------------------------- Reels (the evening slot)
 
 def _reel_key(slot):
@@ -625,6 +759,18 @@ def publish(content, slot, dry_run=False):
             out["facebook"] = _publish_facebook(slot, caption, up)
         except Exception as ex:  # noqa: BLE001
             out["facebook"] = f"FAILED: {ex}"
+
+        if slot in PIN_SLOTS:
+            out["stage"] = "pinterest"
+            try:
+                out["pinterest"] = _publish_pinterest(caption, res["files"][0], res["alt_texts"][0])
+            except Exception as ex:  # noqa: BLE001
+                out["pinterest"] = f"FAILED: {ex}"
+            if slot == "early":
+                try:
+                    out["product_pin"] = _product_pin(globals().get("XBE_COMMIT", "main"))
+                except Exception as ex:  # noqa: BLE001
+                    out["product_pin"] = f"FAILED: {ex}"
         out["stage"] = "done"
         return out
     except Exception as ex:  # noqa: BLE001

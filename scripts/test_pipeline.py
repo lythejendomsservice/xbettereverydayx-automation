@@ -61,8 +61,13 @@ def load(script=None, now=None, fake_reel=False):
         def close(self):
             pass
 
-    fake_requests = types.SimpleNamespace(
-        get=lambda url, **kw: FakeResp(url.replace("backend.composio.dev/api/v3/sl", "temp.r2.cloudflarestorage.com")))
+    def fake_get(url, **kw):
+        r = FakeResp(url.replace("backend.composio.dev/api/v3/sl", "temp.r2.cloudflarestorage.com"))
+        if "/assets/pins/" in url:  # product pins: the real file from this checkout
+            r.content = open(os.path.join(ROOT, "assets", "pins", url.rsplit("/", 1)[1]), "rb").read()
+        return r
+
+    fake_requests = types.SimpleNamespace(get=fake_get)
     ns = {"__name__": "xbe_test"}
     exec(open(os.path.join(ROOT, "prompts", "renderer_inline.py")).read(), ns)
     exec(open(os.path.join(ROOT, "scripts", "xbe_reel.py")).read(), ns)
@@ -197,6 +202,7 @@ OK_SCRIPT = {
     "INSTAGRAM_GET_IG_MEDIA": [{"id": "m1", "media_type": "CAROUSEL_ALBUM", "permalink": "https://ig/p/m1",
                                 "children": {"data": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}}],
     "FACEBOOK_CREATE_MULTI_PHOTO_POST": [{"post_id": "fb1"}],
+    "PINTEREST_CREATE_PIN": [{"id": "pin1"}],
 }
 ns, calls, _ = load({k: list(v) for k, v in OK_SCRIPT.items()}, now=at(13, 9))
 r = ns["publish"](MORNING, "midday")
@@ -213,8 +219,39 @@ check("morning: caption has hashtags after a blank line", cont[1]["caption"].end
 fbc = next(c for c in calls if c[0] == "FACEBOOK_CREATE_MULTI_PHOTO_POST")
 check("morning: FB only to the xBE page with 3 direct links", fbc[1]["page_id"] == "1033703049835931"
       and len(fbc[1]["photo_urls"]) == 3 and all("r2.cloudflarestorage" in u for u in fbc[1]["photo_urls"]))
-check("morning: accounts are the xBE accounts", all(c[2] in ("instagram_stylet-manful", "facebook_stoff-riksha")
-                                                    for c in calls))
+check("morning: accounts are the xBE accounts", all(c[2] in ("instagram_stylet-manful", "facebook_stoff-riksha",
+                                                              "pinterest_fand-whiles") for c in calls))
+pin = next((c for c in calls if c[0] == "PINTEREST_CREATE_PIN"), None)
+check("morning: one pin of slide 1 on the quotes board, after Facebook", r["pinterest"] == "ok pin1"
+      and names.count("PINTEREST_CREATE_PIN") == 1 and names.index("PINTEREST_CREATE_PIN") > names.index(
+          "FACEBOOK_CREATE_MULTI_PHOTO_POST") and pin[1]["board_id"] == "1040964970061175775"
+      and pin[1]["media_source"]["source_type"] == "image_base64", (r.get("pinterest"), names))
+check("morning: pin title = the hook, no hashtags, AI disclosed, link to Etsy", pin[1]["title"] ==
+      MORNING["caption"].split("\n")[0] and "#" not in pin[1]["description"] and "AI tools" in pin[1]["description"]
+      and pin[1]["ai_disclosure_values"] == ["AI_MODIFIED"] and pin[1]["link"].startswith("https://www.etsy.com/listing/"))
+check("morning: no product pin at midday", "product_pin" not in r)
+
+# Pinterest fails twice -> Instagram and Facebook stay ok, Pinterest reported as FAILED
+s = {k: list(v) for k, v in OK_SCRIPT.items()}
+s["PINTEREST_CREATE_PIN"] = [RuntimeError("401"), RuntimeError("401 again")]
+s["PINTEREST_LIST_PINS"] = [{"items": []}]
+ns, calls, _ = load(s, now=at(13, 9))
+r = ns["publish"](MORNING, "midday")
+check("Pinterest fails twice: IG + FB ok, Pinterest FAILED after one retry", r["ok"] and r["stage"] == "done"
+      and r["facebook"].startswith("ok") and r["pinterest"].startswith("FAILED")
+      and [c[0] for c in calls].count("PINTEREST_CREATE_PIN") == 2, r)
+# Pinterest error, but the pin is there -> no second pin
+s = {k: list(v) for k, v in OK_SCRIPT.items()}
+s["PINTEREST_CREATE_PIN"] = [RuntimeError("timeout")]
+s["PINTEREST_LIST_PINS"] = [{"items": [{"id": "p7", "title": MORNING["caption"].split("\n")[0]}]}]
+ns, calls, _ = load(s, now=at(13, 9))
+r = ns["publish"](MORNING, "midday")
+check("Pinterest error + pin found: no second pin", r["pinterest"].startswith("ok (pinned despite")
+      and [c[0] for c in calls].count("PINTEREST_CREATE_PIN") == 1, r)
+pt = ns["pin_text"]
+t, d, link = pt(EVENING["caption"] + "\n\n#xbettereverydayx #x")
+check("pin_text: Circle Audit caption links to Gumroad, drops 'Link in bio.' and hashtags",
+      link.endswith("/l/wzidk") and "Link in bio" not in d and "#" not in d and t.startswith("People who only call"))
 
 # publish error, but the post went out -> no second publish
 s = {k: list(v) for k, v in OK_SCRIPT.items()}
@@ -468,6 +505,34 @@ names = [c[0] for c in calls]
 check("early: one quote image on Instagram + Facebook", r["ok"] and r["stage"] == "done"
       and names.count("INSTAGRAM_POST_IG_USER_MEDIA") == 1 and names.count("FACEBOOK_CREATE_PHOTO_POST") == 1, (r, names))
 check("early: no carousel calls", "INSTAGRAM_CREATE_CAROUSEL_CONTAINER" not in names)
+check("early before 29/11: quote pinned (fails in this fake - no Pinterest script), no product pin yet",
+      r["pinterest"].startswith("FAILED") and r["product_pin"].startswith("none"), r)
+
+# early on 29/11 and 30/11: quote pin + the day's product pin (the real file, hash-checked)
+s_pin = dict(s, PINTEREST_CREATE_PIN=[{"id": "q1"}, {"id": "pp1"}], PINTEREST_LIST_PINS=[{"items": []}])
+ns, calls, _ = load({k: list(v) for k, v in s_pin.items()}, now=dt.datetime(2026, 11, 29, 7, 5, tzinfo=CPH_WINTER))
+r = ns["publish"](EARLY, "early")
+pins = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
+check("early 29/11: quote pin + product pin 1 (Discipline Reset) on the products board",
+      r["pinterest"] == "ok q1" and r["product_pin"] == "ok pp1 pin_rs_1.jpg" and len(pins) == 2
+      and pins[1][1]["board_id"] == "1040964970061175774" and pins[1][1]["link"] == ns["ETSY"]["discipline reset"]
+      and "AI tools" in pins[1][1]["description"], r)
+ns, calls, _ = load({k: list(v) for k, v in s_pin.items()}, now=dt.datetime(2026, 11, 30, 7, 5, tzinfo=CPH_WINTER))
+r = ns["publish"](EARLY, "early")
+check("early 30/11: product pin 2 is the 2027 Habit Tracker", r["product_pin"].endswith("pin_ht_1.jpg"), r)
+s2 = dict(s_pin, PINTEREST_LIST_PINS=[{"items": [{"id": "x", "title": ns["PRODUCT_PINS"][1][4]}]}])
+ns, calls, _ = load({k: list(v) for k, v in s2.items()}, now=dt.datetime(2026, 11, 30, 7, 5, tzinfo=CPH_WINTER))
+r = ns["publish"](EARLY, "early")
+check("early: today's product pin already on the board -> skipped, not pinned twice",
+      r["product_pin"].startswith("skipped") and [c[0] for c in calls].count("PINTEREST_CREATE_PIN") == 1, r)
+ppf = ns["product_pin_for"]
+check("product pins: 12 days from 29/11, each pin once, then none",
+      ppf(dt.date(2026, 11, 28)) is None and ppf(dt.date(2026, 12, 10))[0] == "pin_nzd_4.jpg"
+      and ppf(dt.date(2026, 12, 11)) is None and len({p[0] for p in ns["PRODUCT_PINS"]}) == 12)
+import hashlib  # noqa: E402
+check("product pins: every file exists and matches its hash, texts fit Pinterest limits", all(
+    hashlib.sha256(open(os.path.join(ROOT, "assets", "pins", p[0]), "rb").read()).hexdigest() == p[1]
+    for p in ns["PRODUCT_PINS"]) and all(len(p[4]) <= 100 and len(p[5]) + 60 <= 800 for p in ns["PRODUCT_PINS"]))
 
 # ---------------------------------------------------------------- prompts: which slot each routine posts
 def slot_lines(name):

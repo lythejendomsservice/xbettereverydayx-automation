@@ -18,7 +18,8 @@ Three posts a day on @xbettereverydayx (since 27/11-2026; the followers are ~1/3
 2. In the Composio workbench the task loads `prompts/renderer_inline.py`, `scripts/xbe_reel.py` and
    `scripts/xbe_pipeline.py` from this repo **at a pinned commit, checked by SHA-256**, and calls:
    - `prepare(slot)` - double-post guard + the last 30 posts (short form) for theme and performance choices;
-   - `publish(content, slot)` - guard again, render + quality control, upload, Instagram, verify, Facebook;
+   - `publish(content, slot)` - guard again, render + quality control, upload, Instagram, verify, Facebook,
+     Pinterest (see below);
    - `finish(slot)` - Reels only: Instagram needs 30-120 s to process a video and a workbench cell may run
      180 s, so `publish` can stop at `processing`/`facebook_pending` and `finish` carries on from the saved state.
    The evening Reel (`scripts/xbe_reel.py`, Simon 26/11-2026): the quote fades in word by word with the brand
@@ -28,6 +29,25 @@ Three posts a day on @xbettereverydayx (since 27/11-2026; the followers are ~1/3
    since 27/11-2026: early 07:00, midday 13:00, evening 20:00 - each window 2 h, Copenhagen time), never if the slot already has a post today or anything
    went out in the last 3 hours, never if QC fails, exactly one publish call with a checked retry, Facebook
    only after a verified Instagram post, and `dry_run=True` never writes to Instagram or Facebook.
+
+## Pinterest (since 29/11-2026)
+
+After a verified Instagram post the early quote and slide 1 of the midday carousel are pinned to the board
+"Discipline & Self-Improvement", linked to the Etsy listing (Circle Audit captions: Gumroad). The early run also
+posts one product pin a day from `assets/pins/` (12 pins, 2:3, each once from 29/11, hash-checked like the code)
+to the product boards. AI use is disclosed on every pin. A Pinterest error never touches the Instagram/Facebook
+result; it is retried once, only after checking that the pin did not go out. The Reel is not pinned yet.
+
+## Repo layout
+
+| Path | What |
+|---|---|
+| `scripts/` | the pinned code (`xbe_pipeline.py`, `xbe_reel.py`), the renderer source and the offline tests |
+| `prompts/` | the routine prompts, built from `task_template.md`; `archive/` holds v1 |
+| `assets/brand/`, `assets/fonts/` | the original logo, wordmark and fonts (OFL) |
+| `assets/pins/` | the 12 Pinterest product pins (marketing images only - the products themselves never go here) |
+| `content/` | the test week for the render check |
+| `legacy/` | the old GitHub Actions poster and its leftovers, for reference only |
 
 v1 (until 25/11-2026) copied the whole renderer into every run and drove ~18 tool calls; it is kept in
 `prompts/archive/` for rollback.
@@ -62,4 +82,4 @@ python scripts/test_pipeline.py               # pipeline with fake Instagram/Fac
 
 The GitHub workflow `render_check.yml` runs both on every change. It never publishes.
 
-`legacy/` holds the old GitHub Actions poster (it never managed to post) for reference.
+`legacy/` holds the old GitHub Actions poster (it never managed to post), its test images and logo copy, for reference.
