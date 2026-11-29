@@ -97,7 +97,7 @@ On all other days: no product mention at all.""",
 # Reels (Simon 26/11-2026: the 20:00 quote is a Reel). Video takes Instagram 30-120 s to process and a workbench
 # cell may run 180 s at most, so publish() can stop at "processing"/"facebook_pending" and finish() carries on.
 REEL_STEPS = """- stage "processing" or "facebook_pending" (evening Reel only): the Reel is uploaded and Instagram or
-  Facebook needs more time. Run this cell and read its result the same way - repeat while the stage is
+  the other platforms (Facebook, Pinterest, YouTube, TikTok) need more time. Run this cell and read its result the same way - repeat while the stage is
   "processing" or "facebook_pending", at most 4 times; still not done after 4 runs: send a PushNotification
   "xBetterEverydayx {{SLOT}}: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python

@@ -226,9 +226,9 @@ check("morning: one pin of slide 1 on the quotes board, after Facebook", r["pint
       and names.count("PINTEREST_CREATE_PIN") == 1 and names.index("PINTEREST_CREATE_PIN") > names.index(
           "FACEBOOK_CREATE_MULTI_PHOTO_POST") and pin[1]["board_id"] == "1040964970061175775"
       and pin[1]["media_source"]["source_type"] == "image_base64", (r.get("pinterest"), names))
-check("morning: pin title = the hook, no hashtags, AI disclosed, link to Etsy", pin[1]["title"] ==
-      MORNING["caption"].split("\n")[0] and "#" not in pin[1]["description"] and "AI tools" in pin[1]["description"]
-      and pin[1]["ai_disclosure_values"] == ["AI_MODIFIED"] and pin[1]["link"].startswith("https://www.etsy.com/listing/"))
+check("morning: pin title = the hook, no hashtags, no AI label (Simon 28/11), link to Etsy", pin[1]["title"] ==
+      MORNING["caption"].split("\n")[0] and "#" not in pin[1]["description"] and "AI" not in pin[1]["description"]
+      and "ai_disclosure_values" not in pin[1] and pin[1]["link"].startswith("https://www.etsy.com/listing/"))
 check("morning: no product pin at midday", "product_pin" not in r)
 
 # Pinterest fails twice -> Instagram and Facebook stay ok, Pinterest reported as FAILED
@@ -341,6 +341,9 @@ def reel_script(**over):
                                     "permalink": "https://ig/reel/m9"}],
         "FACEBOOK_CREATE_VIDEO_POST": [{"id": "v9"}],
         "INSTAGRAM_GET_USER_INFO": [{"website": "https://xbettereverydayx.gumroad.com"}],
+        "PINTEREST_CREATE_PIN": [{"id": "rp1"}],
+        "YOUTUBE_MULTIPART_UPLOAD_VIDEO": [{"video": {"id": "yt1"}}],
+        "METRICOOL_MCP_CREATE_SCHEDULED_POST": [{"data": {"id": 77}}],
     }
     s.update(over)
     return s
@@ -364,6 +367,26 @@ check("reel: exactly one publish, video + cover uploaded", names.count("INSTAGRA
 check("reel: Facebook gets the video with the Gumroad link", fbv and fbv[1]["page_id"] == "1033703049835931"
       and fbv[1]["video"]["s3key"] and "Get it here: https://xbettereverydayx.gumroad.com/l/wzidk" in fbv[1]["description"]
       and "FACEBOOK_CREATE_PHOTO_POST" not in names, fbv)
+pins = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
+yt = next((c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"), None)
+mc = [c for c in calls if c[0] == "METRICOOL_MCP_CREATE_SCHEDULED_POST"]
+check("reel: cover pinned (image URL, quotes board), YouTube Short public with #Shorts, after Facebook",
+      r["pinterest"] == "ok rp1" and len(pins) == 1 and pins[0][1]["media_source"]["source_type"] == "image_url"
+      and "r2.cloudflarestorage" in pins[0][1]["media_source"]["url"] and r["youtube"] == "ok https://youtube.com/shorts/yt1"
+      and yt[1]["privacyStatus"] == "public" and yt[1]["title"].endswith("#Shorts") and len(yt[1]["title"]) <= 100
+      and yt[1]["videoFile"]["s3key"] and "Get it here: https://xbettereverydayx.gumroad.com/l/wzidk" in yt[1]["description"]
+      and names.index("FACEBOOK_CREATE_VIDEO_POST") < names.index("YOUTUBE_MULTIPART_UPLOAD_VIDEO"), (r, names))
+d26 = dt.date(2026, 11, 26)
+if ns["tiktok_today"](d26):
+    import json as _json
+    info = _json.loads(mc[0][1]["info"])
+    check("reel: TikTok via Metricool, public, video link, no 'Link in bio.', no AI flag", r["tiktok"].startswith("ok scheduled")
+          and len(mc) == 1 and info["providers"] == [{"network": "tiktok"}] and "r2.cloudflarestorage" in info["media"][0]
+          and "Link in bio" not in info["text"] and "isAigc" not in info["tiktokData"]
+          and info["tiktokData"]["privacyOption"] == "PUBLIC_TO_EVERYONE", (r.get("tiktok"), mc))
+else:
+    check("reel: TikTok skipped on the off day", r["tiktok"].startswith("skipped") and not mc, r.get("tiktok"))
+check("tiktok every other day", [ns["tiktok_today"](d26 + dt.timedelta(days=i)) for i in range(4)].count(True) == 2)
 fin = ns["finish"]("evening")
 check("reel: finish() after done changes nothing", fin["stage"] == "done" and fin["ok"]
       and [c[0] for c in calls].count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1
@@ -390,8 +413,10 @@ check("reel late: Instagram out, Facebook pending", r["ok"] and r["stage"] == "f
       and "FACEBOOK_CREATE_VIDEO_POST" not in [c[0] for c in calls], r)
 fin = ns["finish"]("evening")
 names = [c[0] for c in calls]
-check("reel late: finish() posts to Facebook only", fin["stage"] == "done" and fin["facebook"].startswith("ok")
-      and names.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1 and names.count("FACEBOOK_CREATE_VIDEO_POST") == 1,
+check("reel late: finish() does Facebook + the other platforms once, no second Instagram publish",
+      fin["stage"] == "done" and fin["facebook"].startswith("ok") and fin["youtube"].startswith("ok")
+      and names.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1 and names.count("FACEBOOK_CREATE_VIDEO_POST") == 1
+      and names.count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 1,
       (fin, names))
 
 # the state is gone (new sandbox, nothing saved) -> "lost"
@@ -516,7 +541,7 @@ pins = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
 check("early 29/11: quote pin + product pin 1 (Discipline Reset) on the products board",
       r["pinterest"] == "ok q1" and r["product_pin"] == "ok pp1 pin_rs_1.jpg" and len(pins) == 2
       and pins[1][1]["board_id"] == "1040964970061175774" and pins[1][1]["link"] == ns["ETSY"]["discipline reset"]
-      and "AI tools" in pins[1][1]["description"], r)
+      and "AI" not in pins[1][1]["description"], r)
 ns, calls, _ = load({k: list(v) for k, v in s_pin.items()}, now=dt.datetime(2026, 11, 30, 7, 5, tzinfo=CPH_WINTER))
 r = ns["publish"](EARLY, "early")
 check("early 30/11: product pin 2 is the 2027 Habit Tracker", r["product_pin"].endswith("pin_ht_1.jpg"), r)

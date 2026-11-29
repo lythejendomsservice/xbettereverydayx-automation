@@ -78,9 +78,10 @@ Read r:
 - stage "guard": a post appeared in the meantime. STOP quietly.
 {{REEL_STEPS}}- "ok" is true: the Instagram post is out. Never run publish() again in this run. If "facebook"
   starts with "FAILED", send a PushNotification "xBetterEverydayx: Instagram OK, Facebook failed"
-  with the error. If a warning starts with "verify", send a PushNotification with it. If "pinterest"
-  or "product_pin" starts with "FAILED", send ONE PushNotification "xBetterEverydayx: Instagram OK,
-  Pinterest failed" with the error(s). Never call Pinterest tools yourself.
+  with the error. If a warning starts with "verify", send a PushNotification with it. If "pinterest",
+  "product_pin", "youtube" or "tiktok" starts with "FAILED", send ONE PushNotification
+  "xBetterEverydayx: Instagram OK, <platform(s)> failed" with the error(s). Never call Pinterest,
+  YouTube, Metricool or TikTok tools yourself.
 - "ok" is false at any other stage: send a PushNotification "xBetterEverydayx {{SLOT}}: <stage>
   failed" with the errors. Do not run publish() again - it may already have posted.
 

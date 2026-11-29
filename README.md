@@ -35,8 +35,14 @@ Three posts a day on @xbettereverydayx (since 27/11-2026; the followers are ~1/3
 After a verified Instagram post the early quote and slide 1 of the midday carousel are pinned to the board
 "Discipline & Self-Improvement", linked to the Etsy listing (Circle Audit captions: Gumroad). The early run also
 posts one product pin a day from `assets/pins/` (12 pins, 2:3, each once from 29/11, hash-checked like the code)
-to the product boards. AI use is disclosed on every pin. A Pinterest error never touches the Instagram/Facebook
-result; it is retried once, only after checking that the pin did not go out. The Reel is not pinned yet.
+to the product boards. A Pinterest error never touches the Instagram/Facebook
+result; it is retried once, only after checking that the pin did not go out. The evening Reel's cover is pinned too.
+
+## YouTube Shorts and TikTok (since 29/11-2026)
+
+After Facebook the evening Reel is uploaded as a public YouTube Short and, through Metricool (an approved TikTok
+app; free plan ~20 posts a month, so every other day for now), scheduled to TikTok three minutes later. No blind
+retry for video: a failure is reported once. AI is disclosed only where a platform requires it (Etsy, KDP).
 
 ## Repo layout
 

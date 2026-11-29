@@ -8,6 +8,7 @@ text; everything deterministic runs here, in code:
     publish(content, slot)   -> guard again, render + quality control, upload, Instagram, verify, Facebook,
                                 Pinterest (early + midday; the early run also posts the day's product pin)
     finish(slot)             -> Reels only: continue a Reel that publish() left at "processing"/"facebook_pending"
+                                (after Facebook: cover pin, YouTube Short, TikTok via Metricool)
 
 The evening slot is a Reel (Simon 26/11-2026): the quote as a 9:16 video with sound made by the system
 (scripts/xbe_reel.py). Video takes Instagram 30-120 s to process and a workbench cell may run 180 s at most, so a
@@ -63,7 +64,16 @@ ETSY = {
     "2027 habit tracker": "https://www.etsy.com/listing/4627644951/2027-habit-tracker-printable-monthly",
 }
 PIN_SLOTS = ("early", "midday")
-PIN_AI_NOTE = "Created by xBetterEverydayx with the help of AI tools."
+# The evening Reel also goes to YouTube Shorts and, through Metricool (an approved TikTok app), to TikTok (Simon
+# 28/11-2026), and its cover is pinned. Metricool's free plan allows ~20 scheduled posts a month, so TikTok gets
+# every other day until Simon decides on a paid plan.
+YT_ACCOUNT = "youtube_pelon-slite"
+MC_ACCOUNT = "metricool_mcp_slummy-offing"
+MC_BRAND = "8426615"
+TIKTOK_EVERY_OTHER_DAY = True
+REEL_STEPS_AFTER_IG = ("facebook", "pinterest", "youtube", "tiktok")
+# AI is disclosed only where the platform requires it (Etsy, KDP) - Simon 28/11-2026. Our posts are code-rendered
+# text graphics, not realistic AI media, so pins, Shorts and TikToks carry no AI label.
 PRODUCT_PINS_START = _dt.date(2026, 11, 29)  # day 0 posts PRODUCT_PINS[0]; after the last one: no more product pins
 _RS = ("Printable 30-day self-discipline workbook: one hard thing a day, a daily check-in, weekly reflections and a "
        "No Zero Days tracker. Instant PDF download in US Letter and A4. Print it or fill it in on your tablet.")
@@ -449,7 +459,7 @@ def pin_text(caption):
         title = title[:99].rsplit(" ", 1)[0] + "…"
     low = caption.lower()
     link = PRODUCTS["circle audit"] if "circle audit" in low else ETSY["discipline reset"]
-    desc = " ".join(body[1:] + ["Daily discipline for people who are done waiting for motivation.", PIN_AI_NOTE])
+    desc = " ".join(body[1:] + ["Daily discipline for people who are done waiting for motivation."])
     if len(desc) > 800:
         desc = desc[:799].rsplit(" ", 1)[0] + "…"
     return title, desc, link
@@ -480,7 +490,7 @@ def _pin_just_created(board, title):
 
 def _create_pin(board, image_bytes, title, desc, link, alt):
     args = {"board_id": PIN_BOARDS[board], "title": title, "description": desc, "link": link,
-            "alt_text": (alt or title)[:500], "ai_disclosure_values": ["AI_MODIFIED"],
+            "alt_text": (alt or title)[:500],
             "media_source": {"source_type": "image_base64", "content_type": "image/jpeg",
                              "data": base64.b64encode(image_bytes).decode("ascii")}}
     try:
@@ -516,7 +526,7 @@ def _product_pin(commit):
     data = requests.get(REPO_RAW + commit + "/assets/pins/" + fname, timeout=60).content
     if hashlib.sha256(data).hexdigest() != sha:
         raise RuntimeError(f"{fname}: hash mismatch - not pinned")
-    return _create_pin(board, data, title, desc + " " + PIN_AI_NOTE, ETSY[product], title) + f" {fname}"
+    return _create_pin(board, data, title, desc, ETSY[product], title) + f" {fname}"
 
 
 # ---------------------------------------------------------------- Reels (the evening slot)
@@ -632,19 +642,100 @@ def _reel_continue(st, out, t0):
         if v.get("media_type") != "VIDEO" or v.get("media_product_type", "REELS") != "REELS":
             out["warnings"].append(f"verify: media_type={v.get('media_type')}, product={v.get('media_product_type')}")
     out["permalink"] = st["permalink"]
-    if not st.get("facebook"):
-        if _left(t0) < 45:
-            out["stage"] = "facebook_pending"
-            return out
-        out["stage"] = "facebook"
-        try:
-            st["facebook"] = _publish_facebook_video(st)
-        except Exception as ex:  # noqa: BLE001
-            st["facebook"] = f"FAILED: {ex}"
-        _save_reel(st)
-    out["facebook"] = st["facebook"]
+    # Facebook, Pinterest, YouTube, TikTok: each at most once, no blind retry for video. "facebook_pending" means
+    # "one of these is still to do" (the name is kept so the routine prompts stay valid).
+    for step in REEL_STEPS_AFTER_IG:
+        if not st.get(step):
+            if _left(t0) < 45:
+                out["stage"] = "facebook_pending"
+                return out
+            out["stage"] = step
+            try:
+                st[step] = REEL_STEP_FUNCS[step](st)
+            except Exception as ex:  # noqa: BLE001
+                st[step] = f"FAILED: {ex}"
+            _save_reel(st)
+        out[step] = st[step]
     out["stage"] = "done"
     return out
+
+
+def _fresh_url(f):
+    """A direct link (valid ~1 h) to an uploaded file, made fresh - finish() may run minutes after publish()."""
+    if not f or not f.get("s3_url"):
+        raise RuntimeError("no uploaded file in the saved state")
+    url = _direct_url(f["s3_url"])
+    if not url:
+        raise RuntimeError(f"no direct link for {f.get('name')}")
+    return url
+
+
+def social_text(caption):
+    """Caption without '... Link in bio.' lines (TikTok: links are not clickable) and with tidy blank lines."""
+    out = [ln for ln in caption.split("\n") if not ln.rstrip().endswith("Link in bio.")]
+    text = "\n".join(out)
+    while "\n\n\n" in text:
+        text = text.replace("\n\n\n", "\n\n")
+    return text.strip()
+
+
+def short_title(caption):
+    first = social_text(caption).split("\n")[0].strip()
+    if len(first) > 88:
+        first = first[:87].rsplit(" ", 1)[0] + "…"
+    return first + " #Shorts"
+
+
+def _reel_pinterest(st):
+    title, desc, link = pin_text(st["caption"])
+    args = {"board_id": PIN_BOARDS["quotes"], "title": title, "description": desc, "link": link, "alt_text": title,
+            "media_source": {"source_type": "image_url", "url": _fresh_url(st.get("cover"))}}
+    try:
+        return f"ok {_call('PINTEREST_CREATE_PIN', args, PIN_ACCOUNT).get('id')}"
+    except Exception as ex:  # noqa: BLE001
+        time.sleep(5)
+        if _pin_just_created("quotes", title):
+            return f"ok (pinned despite an error: {ex})"
+        raise
+
+
+def _reel_youtube(st):
+    desc = fb_caption(st["slot"], st["caption"]) + "\n\n#Shorts"
+    r = _call("YOUTUBE_MULTIPART_UPLOAD_VIDEO", {
+        "title": short_title(st["caption"]), "description": desc[:4900], "categoryId": "22", "privacyStatus": "public",
+        "tags": ["xbettereverydayx", "motivation", "self improvement", "discipline", "mindset", "shorts"],
+        "videoFile": {"name": st["video"]["name"], "mimetype": "video/mp4", "s3key": st["video"]["s3key"]},
+    }, YT_ACCOUNT)
+    vid = (r.get("video") or r).get("id")
+    return f"ok https://youtube.com/shorts/{vid}"
+
+
+def tiktok_today(day):
+    return not TIKTOK_EVERY_OTHER_DAY or day.toordinal() % 2 == 0
+
+
+def _reel_tiktok(st):
+    now = now_cph()
+    if not tiktok_today(now.date()):
+        return "skipped (every other day on Metricool's free plan)"
+    when = (now + _dt.timedelta(minutes=3)).replace(second=0, microsecond=0)
+    text = social_text(st["caption"])
+    info = {"autoPublish": True, "draft": False, "descendants": [], "firstCommentText": "", "hasNotReadNotes": False,
+            "media": [_fresh_url(st["video"])], "mediaAltText": [], "providers": [{"network": "tiktok"}],
+            "publicationDate": {"dateTime": when.strftime("%Y-%m-%dT%H:%M:%S"), "timezone": "Europe/Copenhagen"},
+            "shortener": False, "smartLinkData": {"ids": []}, "text": text,
+            "tiktokData": {"disableComment": False, "disableDuet": False, "disableStitch": False,
+                           "privacyOption": "PUBLIC_TO_EVERYONE", "commercialContentThirdParty": False,
+                           "commercialContentOwnBrand": False, "title": text.split("\n")[0][:90],
+                           "autoAddMusic": False}}
+    r = _call("METRICOOL_MCP_CREATE_SCHEDULED_POST",
+              {"date": when.isoformat(), "blogId": MC_BRAND, "info": json.dumps(info)}, MC_ACCOUNT)
+    post = r.get("data") if isinstance(r.get("data"), dict) else r
+    return f"ok scheduled {when:%H:%M} (Metricool {post.get('id')})"
+
+
+REEL_STEP_FUNCS = {"facebook": _publish_facebook_video, "pinterest": _reel_pinterest,
+                   "youtube": _reel_youtube, "tiktok": _reel_tiktok}
 
 
 def _publish_reel(content, slot, caption, out, dry_run, t0, ig_text=None):
@@ -673,7 +764,8 @@ def _publish_reel(content, slot, caption, out, dry_run, t0, ig_text=None):
     }, IG_ACCOUNT)
     st = {"key": _reel_key(slot), "slot": slot, "container": created["id"], "caption": caption,
           "created": _utc_now().strftime("%Y-%m-%dT%H:%M:%S+0000"),
-          "video": {"name": vid["name"], "s3key": vid["s3key"]},
+          "video": {"name": vid["name"], "s3key": vid["s3key"], "s3_url": vid["s3_url"]},
+          "cover": {"name": cov["name"], "s3key": cov["s3key"], "s3_url": cov["s3_url"]},
           "ig_media_id": None, "permalink": None, "facebook": None}
     _save_reel(st)
     return _reel_continue(st, out, t0)
