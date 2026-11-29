@@ -16,10 +16,10 @@ code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "f88c41d6e770c1b9b231fdd57896a0fdba5724c7"
+XBE_COMMIT = "4e525cfd425466c51a14a439c811186e998f058c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "b9f8057a84ebd056058edf735a678acce9f5bc0b68c26989bc8a57e43fe57ee3"}
+             "scripts/xbe_pipeline.py": "95d1a6b371156eac3038142b3fc96e1d306490f9fbe01d4bf2c05f122d8d1584"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -76,10 +76,10 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "f88c41d6e770c1b9b231fdd57896a0fdba5724c7"
+XBE_COMMIT = "4e525cfd425466c51a14a439c811186e998f058c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "b9f8057a84ebd056058edf735a678acce9f5bc0b68c26989bc8a57e43fe57ee3"}
+             "scripts/xbe_pipeline.py": "95d1a6b371156eac3038142b3fc96e1d306490f9fbe01d4bf2c05f122d8d1584"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -104,9 +104,10 @@ Read r:
 - stage "guard": a post appeared in the meantime. STOP quietly.
 - "ok" is true: the Instagram post is out. Never run publish() again in this run. If "facebook"
   starts with "FAILED", send a PushNotification "xBetterEverydayx: Instagram OK, Facebook failed"
-  with the error. If a warning starts with "verify", send a PushNotification with it. If "pinterest"
-  or "product_pin" starts with "FAILED", send ONE PushNotification "xBetterEverydayx: Instagram OK,
-  Pinterest failed" with the error(s). Never call Pinterest tools yourself.
+  with the error. If a warning starts with "verify", send a PushNotification with it. If "pinterest",
+  "product_pin", "youtube" or "tiktok" starts with "FAILED", send ONE PushNotification
+  "xBetterEverydayx: Instagram OK, <platform(s)> failed" with the error(s). Never call Pinterest,
+  YouTube, Metricool or TikTok tools yourself.
 - "ok" is false at any other stage: send a PushNotification "xBetterEverydayx early: <stage>
   failed" with the errors. Do not run publish() again - it may already have posted.
 
