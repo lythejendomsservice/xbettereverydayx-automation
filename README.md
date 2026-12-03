@@ -34,7 +34,7 @@ Three posts a day on @xbettereverydayx (since 27/11-2026; the followers are ~1/3
 
 After a verified Instagram post the early quote and slide 1 of the midday carousel are pinned to the board
 "Discipline & Self-Improvement", linked to the Etsy listing (Circle Audit captions: Gumroad). The early run also
-posts one product pin a day from `assets/pins/` (12 pins, 2:3, each once from 29/11, hash-checked like the code)
+posts one product pin a day from `assets/pins/` (24 pins, 2:3, one a day from 29/11 to 22/12, each once, hash-checked like the code; the New Year products from 11/12)
 to the product boards. A Pinterest error never touches the Instagram/Facebook
 result; it is retried once, only after checking that the pin did not go out. The evening Reel's cover is pinned too.
 

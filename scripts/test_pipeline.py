@@ -551,9 +551,11 @@ r = ns["publish"](EARLY, "early")
 check("early: today's product pin already on the board -> skipped, not pinned twice",
       r["product_pin"].startswith("skipped") and [c[0] for c in calls].count("PINTEREST_CREATE_PIN") == 1, r)
 ppf = ns["product_pin_for"]
-check("product pins: 12 days from 29/11, each pin once, then none",
+check("product pins: 24 days from 29/11 (New Year products from 11/12), each pin once, then none",
       ppf(dt.date(2026, 11, 28)) is None and ppf(dt.date(2026, 12, 10))[0] == "pin_nzd_4.jpg"
-      and ppf(dt.date(2026, 12, 11)) is None and len({p[0] for p in ns["PRODUCT_PINS"]}) == 12)
+      and ppf(dt.date(2026, 12, 11))[0] == "pin_bd_1.jpg" and ppf(dt.date(2026, 12, 22))[0] == "pin_gw_4.jpg"
+      and ppf(dt.date(2026, 12, 23)) is None and len({p[0] for p in ns["PRODUCT_PINS"]}) == 24
+      and all(p[3] in ns["ETSY"] for p in ns["PRODUCT_PINS"]))
 import hashlib  # noqa: E402
 check("product pins: every file exists and matches its hash, texts fit Pinterest limits", all(
     hashlib.sha256(open(os.path.join(ROOT, "assets", "pins", p[0]), "rb").read()).hexdigest() == p[1]

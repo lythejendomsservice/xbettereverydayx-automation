@@ -52,7 +52,7 @@ PRODUCTS = {
     "discipline reset": "https://xbettereverydayx.gumroad.com/l/discipline-reset",  # live 27/11-2026 (Dispatch)
 }
 # Pinterest (Simon 28/11-2026): the early quote and the first slide of the midday carousel go out as pins after a
-# verified Instagram post, and the early run adds one product pin a day (assets/pins/, 12 pins, each posted once).
+# verified Instagram post, and the early run adds one product pin a day (assets/pins/, 24 pins, each posted once).
 # The Reel follows later. Pinterest is a search engine for buyers, so the pins link to Etsy.
 PIN_ACCOUNT = "pinterest_fand-whiles"
 PIN_BOARDS = {"quotes": "1040964970061175775",    # Discipline & Self-Improvement
@@ -62,6 +62,9 @@ ETSY = {
     "discipline reset": "https://www.etsy.com/listing/4627520403/30-day-discipline-challenge-workbook",
     "no zero days": "https://www.etsy.com/listing/4627644079/no-zero-days-365-day-habit-tracker",
     "2027 habit tracker": "https://www.etsy.com/listing/4627644951/2027-habit-tracker-printable-monthly",
+    "2027 weekly planner": "https://www.etsy.com/listing/4631581098",   # live 3/12-2026
+    "2027 goal workbook": "https://www.etsy.com/listing/4631580833",
+    "2027 bundle": "https://www.etsy.com/listing/4631586767",
 }
 PIN_SLOTS = ("early", "midday")
 # The evening Reel also goes to YouTube Shorts and, through Metricool (an approved TikTok app), to TikTok (Simon
@@ -81,6 +84,12 @@ _NZD = ("Undated 365-day habit tracker: pick one daily non-negotiable and log it
         "a 365-box year grid, streak log and quarterly reviews. Instant PDF download in US Letter and A4.")
 _HT = ("Dated 2027 monthly habit tracker: every month of 2027 on one page with room for 10 habits, plus monthly "
        "reviews and a year calendar. Instant PDF download in US Letter and A4. Start the new year with a plan.")
+_WP = ("Dated 2027 weekly planner, Monday start: one page per week with three priorities, daily habit boxes and a "
+       "weekly review, plus quarterly goal pages. Instant PDF download in US Letter and A4.")
+_GW = ("2027 goal setting workbook: look back at 2026, rate six areas of your life, pick three goals and turn each into "
+       "a daily action, plus a 12-week sprint and quarterly check-ins. Instant PDF download in US Letter and A4.")
+_BD = ("The 2027 Discipline Bundle: weekly planner, goal workbook, habit tracker, No Zero Days tracker and the 30-Day "
+       "Discipline Reset in one download. 146 printable pages in US Letter and A4.")
 # file, sha256 (the image is checked like the code), board, Etsy listing, title, description. Interleaved by product.
 PRODUCT_PINS = [
     ("pin_rs_1.jpg", "2365862887a17c9d4a0cdd37d7aae739564d9f40ebd8edf11fe5ad7b56b624eb", "products", "discipline reset",
@@ -107,6 +116,31 @@ PRODUCT_PINS = [
      "Every month of 2027 on one page: printable habit tracker", _HT),
     ("pin_nzd_4.jpg", "ccedc5d3541c6d63dbb1aab65df85494cd023b0492863aded59403c4b669e524", "nozero", "no zero days",
      "One line a day: the simplest habit tracker for a whole year", _NZD),
+    # New Year products (live 3/12-2026), from 11/12
+    ("pin_bd_1.jpg", "e16066824e045794cf7701414f8a307441d602ef32acf60f6e12e94df5ededc6", "products", "2027 bundle",
+     "The 2027 Discipline Bundle: 5 printable planners and trackers in one", _BD),
+    ("pin_wp_1.jpg", "b57f23f549629dd26ba3babd7dde3be22ba770378b1aab83cce6792219820300", "products", "2027 weekly planner",
+     "2027 Weekly Planner Printable: dated, Monday start, minimalist black", _WP),
+    ("pin_gw_1.jpg", "b23b81fd7be56ed58cfe10ccf8bfd58619e3464b80b829921d89337d6525b4bd", "products", "2027 goal workbook",
+     "2027 Goal Setting Workbook: plan your new year in one evening", _GW),
+    ("pin_bd_2.jpg", "577e3bf708a64d4cb9d3f2efc32703248e615f6cb202813a4debcd854d240763", "nozero", "2027 bundle",
+     "5 tools, 1 system, no zero days: the 2027 planner bundle", _BD),
+    ("pin_wp_2.jpg", "cc1ce5ff9c963335bdeadc1fba5a8f2189ae0f13e624848b51ef00c04c42ca24", "quotes", "2027 weekly planner",
+     "Plan the week, win the day: 2027 weekly planner printable", _WP),
+    ("pin_gw_2.jpg", "fe0c56e7be3dda83f2d8eff9834c730c96e173c0a22e68f33fe5392a939cf94a", "quotes", "2027 goal workbook",
+     "Fewer goals, higher standard: the 2027 goal workbook", _GW),
+    ("pin_bd_3.jpg", "a3b8c0669775eea787849e64ef15bb28bf57a3d01b1a0e0a705dd7c9912e0225", "products", "2027 bundle",
+     "What's inside the 2027 Discipline Bundle", _BD),
+    ("pin_wp_3.jpg", "7a1d76a4d77b3c0243844738d884bee78275b1f7e6b5b7d9ea41f159f69d5c39", "products", "2027 weekly planner",
+     "What's inside the 2027 Weekly Planner: 53 dated weeks", _WP),
+    ("pin_gw_3.jpg", "9a9fb8e06a892afb26520d8ad7143a88aa6ceedddd09b93313cd2a8d6666e158", "products", "2027 goal workbook",
+     "What's inside the 2027 Goal Workbook", _GW),
+    ("pin_bd_4.jpg", "b5c9a8a87351f62b367c408416b2dda38e7aeb0b43012a32ba832d37daa35485", "products", "2027 bundle",
+     "Plan the year, never zero: printable 2027 planner set", _BD),
+    ("pin_wp_4.jpg", "a2150a35fda04249b978ca3e9f564589b0be1fc618f844ae15a68c5c7aee6732", "products", "2027 weekly planner",
+     "One week per page: printable 2027 weekly planner", _WP),
+    ("pin_gw_4.jpg", "d7279a3ab1d0319c5263c9d41aa729adbdd69593b3cd161b92335e1309067efc", "products", "2027 goal workbook",
+     "Three goals, not ten: printable 2027 goal planner", _GW),
 ]
 GUMROAD_URL = PRODUCTS["circle audit"]
 STORE_URL = "https://xbettereverydayx.gumroad.com"  # the bio link should be the store, so every product is one tap away
@@ -510,7 +544,7 @@ def _publish_pinterest(caption, image_path, alt):
 
 
 def product_pin_for(day):
-    """Today's product pin, or None when the 12 pins have all had their day."""
+    """Today's product pin, or None when all product pins have had their day."""
     i = (day - PRODUCT_PINS_START).days
     return PRODUCT_PINS[i] if 0 <= i < len(PRODUCT_PINS) else None
 

@@ -59,7 +59,8 @@ Slide 1 = interest, slide 2 = recognition, slide 3 = action. Never three unrelat
 never the same sentence on two slides.
 Themes: discipline, responsibility, time, ambition, consistency, procrastination, bad habits,
 accountability.""",
-        "CAPTION_END": 'one natural engagement question about today',
+        "CAPTION_END": 'one natural engagement question about today, then a short save prompt on its own line\n'
+                       '(e.g. "Save this for Monday." - vary it; the weekly report saw 0 saves)',
         "CTA_RULES": """Product promotion (Gumroad) - ONLY on Tuesday (weekday 2) and Friday (weekday 5):
 - Keep the carousel on discipline, consistency or daily standards.
 - Write the caption as usual, then end it with ONE soft, natural line pointing to the printable workbook
@@ -79,7 +80,8 @@ character, consistency. Emotional depth, truth, relatability. Default style seri
 "style":"sans" only for a hard-hitting, punchy line.
 The evening quote is posted as a Reel: the code shows it word by word over original background sound
 (6-13 seconds) and holds it at the end. Write it so it builds to its last words; 8-20 words works best.""",
-        "CAPTION_END": 'an invitation to reflect or comment (a question is fine)',
+        "CAPTION_END": 'an invitation to reflect or comment (a question is fine), then a short save prompt on its own\n'
+                       'line (e.g. "Save this for the next hard day." - vary it)',
         "CTA_RULES": """Product promotion (Gumroad) - ONLY on Wednesday (weekday 3) and Sunday (weekday 7):
 - Pick the quote topic from relationships, loyalty, betrayal, boundaries or self-respect.
 - Write the caption as usual, then end it with ONE soft, natural line pointing to the digital
@@ -141,7 +143,8 @@ render("quote", "<slot>", {
     "SLOT_NOTE": '- "slot" is early or evening - the clock decides. Below, <slot> means that slot.\n',
     "SLOT_RULES": "Write for <slot> only, with the rules for that slot:\n\n" + E["SLOT_RULES"] + "\n\n" + V["SLOT_RULES"],
     "CAPTION_END": "one short question that invites a comment (early), or an invitation to reflect or comment -\n"
-                   "a question is fine (evening)",
+                   "a question is fine - then a short save prompt on its own line, e.g. \"Save this for the next hard\n"
+                   "day.\" (evening only; vary it)",
     "CTA_RULES": "Early posts - no product promotion: never mention products, links or sales.\n" + _cta,
     "FB_NOTE": 'Facebook gets the same image (early) or the Reel as a video (evening) with the same text, with\n'
                '"Link in bio." turned into the Gumroad link by the code.',
