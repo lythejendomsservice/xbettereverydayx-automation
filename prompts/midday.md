@@ -74,7 +74,7 @@ accountability.
 Mark 1-4 key words per slide with *asterisks* - they are drawn in brand red.
 Caption: concise English, first line = the hook/quote, then 1-2 short lines, then
 one natural engagement question about today, then a short save prompt on its own line
-(e.g. "Save this for Monday." - vary it; the weekly report saw 0 saves). No hashtags inside the caption.
+(e.g. "Save this for Monday." - vary it). No hashtags inside the caption.
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 

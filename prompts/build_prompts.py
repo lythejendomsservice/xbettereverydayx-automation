@@ -60,7 +60,7 @@ never the same sentence on two slides.
 Themes: discipline, responsibility, time, ambition, consistency, procrastination, bad habits,
 accountability.""",
         "CAPTION_END": 'one natural engagement question about today, then a short save prompt on its own line\n'
-                       '(e.g. "Save this for Monday." - vary it; the weekly report saw 0 saves)',
+                       '(e.g. "Save this for Monday." - vary it)',
         "CTA_RULES": """Product promotion (Gumroad) - ONLY on Tuesday (weekday 2) and Friday (weekday 5):
 - Keep the carousel on discipline, consistency or daily standards.
 - Write the caption as usual, then end it with ONE soft, natural line pointing to the printable workbook
