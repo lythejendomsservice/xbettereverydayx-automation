@@ -16,10 +16,10 @@ code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "4e525cfd425466c51a14a439c811186e998f058c"
+XBE_COMMIT = "5e8fb959dbf2f6864bb37518d962b5caf8c21a62"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "95d1a6b371156eac3038142b3fc96e1d306490f9fbe01d4bf2c05f122d8d1584"}
+             "scripts/xbe_pipeline.py": "a44c321aa33b77b6b1140e41609e530ce977ed0a0dd29985b5d3c92f3cffbe9a"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -76,10 +76,10 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "4e525cfd425466c51a14a439c811186e998f058c"
+XBE_COMMIT = "5e8fb959dbf2f6864bb37518d962b5caf8c21a62"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "95d1a6b371156eac3038142b3fc96e1d306490f9fbe01d4bf2c05f122d8d1584"}
+             "scripts/xbe_pipeline.py": "a44c321aa33b77b6b1140e41609e530ce977ed0a0dd29985b5d3c92f3cffbe9a"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
