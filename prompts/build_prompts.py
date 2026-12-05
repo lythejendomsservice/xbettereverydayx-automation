@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PINNED = {"H_RENDERER": "prompts/renderer_inline.py", "H_REEL": "scripts/xbe_reel.py",
-          "H_PIPELINE": "scripts/xbe_pipeline.py"}
+          "H_PIPELINE": "scripts/xbe_pipeline.py", "H_REPORT": "scripts/xbe_report.py"}
 
 commit = sys.argv[1] if len(sys.argv) > 1 else subprocess.check_output(
     ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -152,3 +152,12 @@ render("quote", "<slot>", {
                '"Link in bio." turned into the Gumroad link by the code.',
     "REEL_STEPS": "REEL",
 })
+
+# The Sunday report (Simon 5/12-2026: all platforms + sales): the numbers come from scripts/xbe_report.py at the
+# same pinned commit; the routine writes the analysis and the mail.
+rep = open(os.path.join(HERE, "weekly_report.tpl.md")).read().replace("{{COMMIT}}", commit)
+rep = rep.replace("{{H_REPORT}}", hashes["H_REPORT"])
+assert "{{" not in rep
+with open(os.path.join(HERE, "weekly_report.md"), "w") as f:
+    f.write(rep)
+print("weekly_report", len(rep), "chars")

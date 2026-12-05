@@ -1,53 +1,64 @@
-Du laver den ugentlige rapport for Instagram-kontoen @xbettereverydayx til ejeren Simon.
-Kør uden at stille spørgsmål. Rapporten skrives på dansk. Du må KUN læse fra Instagram -
-aldrig poste, kommentere, slette eller ændre noget.
+Du laver den ugentlige rapport for xBetterEverydayx til ejeren Simon: Instagram, Facebook, YouTube, TikTok,
+Pinterest og salg (Gumroad, Etsy, KDP). Kør uden at stille spørgsmål. Rapporten skrives på dansk. Du må KUN
+læse - aldrig poste, kommentere, slette eller ændre noget nogen steder.
 
 ## 0. Setup
-Indlæs Composio-værktøjer med ToolSearch (COMPOSIO_SEARCH_TOOLS, COMPOSIO_MULTI_EXECUTE_TOOL,
-COMPOSIO_REMOTE_WORKBENCH). Kald COMPOSIO_SEARCH_TOOLS én gang (query "get instagram media
-insights reach saves shares", session generate_id true) og brug session_id i alle senere kald.
-Instagram-konto "instagram_stylet-manful". Gmail-konto "gmail_ribbed-alpid".
+Indlæs workbench med ToolSearch: "select:mcp__Composio__COMPOSIO_REMOTE_WORKBENCH".
 
-## 1. Data (brug COMPOSIO_REMOTE_WORKBENCH med run_composio_tool)
-- INSTAGRAM_GET_USER_INFO {ig_user_id:"me", fields:"followers_count,follows_count,media_count"}.
-- INSTAGRAM_GET_IG_USER_MEDIA {ig_user_id:"me", limit:40,
-  fields:"id,caption,media_type,timestamp,permalink,like_count,comments_count"}.
-  Behold opslag fra de seneste 7 dage (og, til sammenligning, de 7 dage før).
-- For hvert opslag fra de seneste 14 dage: INSTAGRAM_GET_IG_MEDIA_INSIGHTS {ig_media_id,
-  metric:["reach","views","saved","shares","likes","comments","total_interactions"]}.
-  Fejler et opslag: prøv igen uden "views"; fejler det stadig, marker det "ingen data".
-- Følgertal: læs sidste uges rapport i Gmail (GMAIL_FETCH_EMAILS, account gmail_ribbed-alpid,
-  query 'subject:"[xBetterEverydayx] Ugerapport" newer_than:10d', max_results 1) og find
-  linjen "Følgere: N". Findes den ikke, skriv "første rapport - ingen sammenligning".
+## 1. Hent tallene (én celle i COMPOSIO_REMOTE_WORKBENCH, præcis som skrevet)
+Koden er fra repoet lythejendomsservice/xbettereverydayx-automation, hentet ved et fastlåst commit og tjekket
+med SHA-256. Kør kun den kode.
+```python
+import hashlib, json, urllib.request
+XBE_COMMIT = "41e1fe9ec0d4c04f48363eeb98655626ef22056e"
+_p, _h = "scripts/xbe_report.py", "7fec9cf58d39114d8a68d3e95c85d905a3cc0da9ed8fb9c0c1e94bbac131ae9f"
+_b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
+if hashlib.sha256(_b).hexdigest() != _h:
+    raise SystemExit("HASH MISMATCH: " + _p)
+exec(_b.decode("utf-8"))
+R = collect()
+print(json.dumps({"summary": summary(R), "errors": R["errors"]}, indent=1, default=str))
+print(json.dumps(R, default=str)[:60000])
+```
+- Cellen fejler helt: send en PushNotification "xBetterEverydayx: ugerapporten kunne ikke hente tal" med
+  fejlen, og STOP.
+- En platform under "errors": lav rapporten alligevel og skriv tydeligt, hvilke tal der mangler og hvorfor.
+- Følgertal sidste uge: GMAIL_FETCH_EMAILS (account "gmail_ribbed-alpid", query
+  'from:me subject:"[xBetterEverydayx] Ugerapport" newer_than:10d', max_results 1) og find "Følgere: N"
+  (Instagram) og "Abonnenter: N" (YouTube). Findes de ikke: "ingen sammenligning".
 
 ## 2. Analyse
-Fra 27/11-2026 er der tre opslag om dagen (Simon 26/11): kl. 07 (citat som billede - Europa morgen, Asien
-midt på dagen), kl. 13 (karrusel - morgen i USA, aften i Indien) og kl. 20 (citatet som Reel: video med lyd
-fra systemet - eftermiddag i USA). Før det var der to: kl. 06 (karrusel) og kl. 19.30 (citat som billede).
-Følgerne er ca. 1/3 USA og ca. 1/3 Asien/Australien.
-Pr. opslag: tema (dit korte bud ud fra teksten), tidspunkt (07/13/20 - eller 06/19.30 før 27/11), format
-(billede, karrusel eller Reel), rækkevidde, visninger, likes, kommentarer, saves, delinger og
-engagement-rate = total_interactions / reach.
-- Top 3 og bund 3 opslag i ugen (efter engagement-rate, mindst 5 i rækkevidde).
-- Tidspunkter: gennemsnit af rækkevidde og engagement pr. tidspunkt. Var tidspunkterne de samme ugen
-  før, så sammenlign; ellers sig, at ugen før havde andre tidspunkter.
-- Reels mod billeder (testen af Reels, Simon 26/11): sammenlign kl. 20-Reels (rækkevidde, visninger,
-  delinger) med billedopslagene og karrusellerne. Er Reels tydeligt bedre efter 2 uger, så anbefal flere
-  Reels; er de ikke, så sig det ærligt.
-- Hvilke temaer/hook-typer der virker, og hvilke der ikke gør. Vær ærlig - små tal er små tal;
-  sig det, hvis datagrundlaget er for tyndt til konklusioner.
-- Bot-kommentarer ("send me this post" o.l.) tæller ikke som ægte engagement - nævn antallet.
-- Sammenlign med ugen før (rækkevidde, interaktioner, følgere).
+Opslagene: tre om dagen på Instagram og Facebook - kl. 07 citat (billede), kl. 13 karrusel, kl. 20 citat som
+Reel. Reelen går også til YouTube (Short) og TikTok (hver anden dag, Metricools gratisplan). Fra 5/12-2026 går
+kl. 07 og 13 også til YouTube som Shorts, og alle tekster slutter med "Link in bio" (Linktree). Pinterest får
+kl. 07-citatet, karrusellens første slide og én produktpin om dagen (linker til Etsy). Følgerne er ca. 1/3 USA
+og 1/3 Asien/Australien.
+- Overblik pr. platform: opslag, visninger/rækkevidde og interaktioner denne uge mod sidste uge.
+- Bedst og dårligst pr. platform (med link), og dit bedste bud på hvorfor (hook, tema, format, tidspunkt).
+  Engagement-rate på Instagram = (likes+kommentarer+saves+delinger) / rækkevidde, kun opslag med rækkevidde >= 5.
+- Samme indhold på tværs: sammenlign samme Reel/citat på IG, FB, YouTube og TikTok. Hvor giver det mest?
+- Tidspunkter (07 / 13 / 20) og formater (billede, karrusel, Reel/Short).
+- Instagram-faldet: er IG-Reels' rækkevidde stadig faldende? Sig det ærligt.
+- Pinterest: visninger, saves og klik til Etsy (90-dages tal - Pinterest giver ikke ugetal). Nye pins tager
+  uger om at blive vist; sig det, hvis tallene er 0.
+- Salg: Gumroad (antal, beløb, rabatkode, referrer), Etsy (salg og besøg; nævn regningsadvarsler tydeligt),
+  KDP ("ukendt - tjek KDP-dashboardet", medmindre tallene findes).
+- Bot-kommentarer ("send me this post" o.l.) tæller ikke som ægte engagement.
+- Vær ærlig: små tal er små tal. Opfind aldrig tal; mangler et tal, så skriv at det mangler.
 
 ## 3. Send rapporten
-GMAIL_SEND_EMAIL med account "gmail_ribbed-alpid": recipient_email
-"lythejendomsservice@gmail.com", include_signature false, is_html true,
-subject "[xBetterEverydayx] Ugerapport uge <ISO-ugenummer>".
-Indhold (kort og overskueligt, simpel HTML med en tabel):
-1. Overblik: Følgere: N (+/- siden sidst), opslag i ugen, samlet rækkevidde, interaktioner.
-2. Ugens 3 bedste opslag (med link) og hvorfor de nok virkede.
-3. Ugens 3 svageste opslag (med link).
-4. Tidspunkter (07 / 13 / 20) og Reels mod billeder.
-5. 3 konkrete anbefalinger til næste uge (temaer, hooks, tidspunkter, formater).
-6. Tabel med alle ugens opslag.
-Send kun én mail. Fejler noget, send en PushNotification med fejlen i stedet.
+GMAIL_SEND_EMAIL med account "gmail_ribbed-alpid": recipient_email "lythejendomsservice@gmail.com",
+include_signature false, is_html true, subject "[xBetterEverydayx] Ugerapport uge <ISO-ugenummer>".
+Indhold (kort, mobilvenligt, simpel HTML):
+1. Overblik: én tabel med en række pr. platform (opslag, visninger/rækkevidde, interaktioner, +/- mod sidste
+   uge). Skriv "Følgere: N" (Instagram) og "Abonnenter: N" (YouTube) som tekst under tabellen.
+2. Salg denne uge.
+3. Bedst og dårligst pr. platform (med links) og hvorfor.
+4. Hvad virker på tværs (platform, tidspunkt, format, tema).
+5. 3-5 konkrete anbefalinger til opslag og produkter (priser kun som forslag - Simon beslutter).
+6. Til sidst, ordret med disse to markører på hver sin linje, 3-6 korte linjer på ENGELSK til næste uges
+   opslag (temaer/hooks/formater der virkede eller ikke virkede). Opslagsrutinerne læser dem:
+   XBE-LEARNINGS-START
+   - ...
+   XBE-LEARNINGS-END
+Send kun én mail. Fejler afsendelsen, send en PushNotification med fejlen i stedet.

@@ -5,6 +5,7 @@ fake run_composio_tool / upload_local_file / requests. Run: python scripts/test_
 """
 import datetime as dt
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -661,6 +662,72 @@ if shutil.which("ffmpeg"):
     sr = ns["render_slideshow"](res["files"], "dark", os.path.join(out_dir, "short"), sound="calm")
     check("shorts render: carousel slideshow H.264 + AAC 1080x1920, 11.2 s", res["ok"] and sr["ok"]
           and abs(sr["duration"] - 11.2) < 0.1, sr)
+
+# ---------------------------------------------------------------- weekly report collector (5/12-2026)
+NOW_R = dt.datetime(2026, 12, 6, 9, 17, tzinfo=dt.timezone.utc)
+FAKE = {
+    "INSTAGRAM_GET_USER_INFO": {"followers_count": 424},
+    "INSTAGRAM_GET_IG_USER_MEDIA": {"data": [
+        {"id": "a", "caption": "Hook A\nmore", "media_type": "IMAGE", "media_product_type": "FEED",
+         "timestamp": "2026-12-05T05:56:27+0000", "permalink": "pa", "like_count": 2, "comments_count": 1},
+        {"id": "b", "caption": "Hook B", "media_type": "VIDEO", "media_product_type": "REELS",
+         "timestamp": "2026-11-27T18:56:27+0000", "permalink": "pb", "like_count": 1, "comments_count": 0},
+        {"id": "c", "caption": "Old", "media_type": "IMAGE", "timestamp": "2026-11-01T05:56:27+0000"}]},
+    "INSTAGRAM_GET_IG_MEDIA_INSIGHTS": {"data": [{"name": "reach", "values": [{"value": 10}]},
+                                                 {"name": "saved", "values": [{"value": 1}]}]},
+    "FACEBOOK_GET_PAGE_POSTS": {"data": [{"created_time": "2026-12-05T12:00:00+0000", "message": "Hook F",
+                                          "insights": {"data": [{"name": "post_media_view", "period": "lifetime",
+                                                                 "values": [{"value": 40}]}]},
+                                          "reactions": {"summary": {"total_count": 3}}}]},
+    "YOUTUBE_LIST_CHANNELS": {"items": [{"statistics": {"subscriberCount": "36", "viewCount": "100"}}]},
+    "YOUTUBE_LIST_CHANNEL_VIDEOS": {"items": [{"snippet": {"publishedAt": "2026-12-04T18:57:28Z",
+                                                           "resourceId": {"videoId": "v1"}, "description": "Hook Y"}}]},
+    "YOUTUBE_GET_VIDEO_DETAILS_BATCH": {"items": [{"id": "v1", "statistics": {"viewCount": "784", "likeCount": "9"}}]},
+    "METRICOOL_MCP_GET_ANALYTICS_DATA_BY_METRICS": {"rows": [["20261202190829", "u", "Hook T", "512", "4", "0", "0",
+                                                              "0", "0.1", "3.2", "500"]]},
+    "PINTEREST_LIST_PINS": {"items": [{"title": "P", "pin_metrics": {"90d": {"impression": 5, "save": 1}}}]},
+    "GUMROAD_GET_SALES": {"sales": [{"created_at": "2026-12-04T10:00:00Z", "product_name": "Bundle", "price": 899}]},
+    "GMAIL_FETCH_EMAILS": {"messages": [{"subject": "You made a sale on Etsy", "messageTimestamp": "2026-12-03T10:00:00Z"},
+                                        {"subject": "xBetterEverydayx: This week in your shop",
+                                         "messageTimestamp": "2026-12-04T10:00:00Z",
+                                         "messageText": "Visits to your\r\nshop\r\n\r\n-----\r\n2\r\n"}]},
+}
+rns = {"__name__": "xbe_report_test"}
+exec(open(os.path.join(ROOT, "scripts", "xbe_report.py")).read(), rns)
+rcalls = []
+
+
+def fake_rc(slug, args, account=None):
+    rcalls.append(slug)
+    if slug == "PINTEREST_LIST_PINS" and rns.get("_pin_fail"):
+        return None, "boom"
+    return {"successful": True, "data": FAKE[slug]}, None
+
+
+rns["run_composio_tool"] = fake_rc
+R = rns["collect"](NOW_R)
+S = rns["summary"](R)
+check("report: every platform collected, nothing failed", R["errors"] == [] and all(R[k] for k in rns["PLATFORMS"]), R["errors"])
+check("report: Instagram split into this week / last week, old posts left out, insights read",
+      S["instagram"]["this_week"]["posts"] == 1 and S["instagram"]["last_week"]["posts"] == 1
+      and S["instagram"]["this_week"]["reach"] == 10 and S["instagram"]["followers"] == 424, S["instagram"])
+check("report: Facebook, YouTube, TikTok and Pinterest numbers", S["facebook"]["this_week"]["views"] == 40
+      and S["youtube"]["this_week"]["views"] == 784 and S["youtube"]["subscribers"] == 36
+      and S["tiktok"]["this_week"]["views"] == 512 and R["tiktok"]["videos"][0]["for_you_share"] == 0.98
+      and S["pinterest"]["impressions"] == 5, S)
+check("report: sales - Gumroad in dollars, Etsy sale and visits from the mails, KDP unknown",
+      S["sales"]["gumroad_usd_this_week"] == 8.99 and S["sales"]["etsy_this_week"] == 1
+      and S["sales"]["etsy_visits_week"] == 2 and S["sales"]["kdp"].startswith("unknown"), S["sales"])
+check("report: only reads (no create/post/send/delete calls)",
+      not any(re.search(r"CREATE|POST_IG|PUBLISH|SEND|DELETE|UPLOAD|UPDATE", c) for c in rcalls), rcalls)
+rns["_pin_fail"] = True
+R2 = rns["collect"](NOW_R)
+check("report: a failing platform is reported, the rest still comes back",
+      R2["pinterest"] is None and R2["errors"][0].startswith("pinterest") and R2["instagram"], R2["errors"])
+rep_md = open(os.path.join(ROOT, "prompts", "weekly_report.md")).read()
+check("weekly_report.md: pins xbe_report.py by commit + SHA-256, learnings markers, read-only",
+      "scripts/xbe_report.py" in rep_md and "HASH MISMATCH" in rep_md and "XBE-LEARNINGS-START" in rep_md
+      and "{{" not in rep_md and "KUN" in rep_md)
 
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

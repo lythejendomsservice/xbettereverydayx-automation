@@ -16,7 +16,7 @@ code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
+XBE_COMMIT = "41e1fe9ec0d4c04f48363eeb98655626ef22056e"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
@@ -91,7 +91,7 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
+XBE_COMMIT = "41e1fe9ec0d4c04f48363eeb98655626ef22056e"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
@@ -124,7 +124,7 @@ Read r:
   "xBetterEverydayx evening: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
+XBE_COMMIT = "41e1fe9ec0d4c04f48363eeb98655626ef22056e"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
@@ -153,7 +153,7 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
+XBE_COMMIT = "41e1fe9ec0d4c04f48363eeb98655626ef22056e"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
