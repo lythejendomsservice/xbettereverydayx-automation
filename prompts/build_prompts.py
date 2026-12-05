@@ -41,7 +41,8 @@ for India, Asia and Australia. Short and punchy: discipline, standards, action, 
 self-respect, mental strength. Use "style":"sans" (bold uppercase) by default; "serif" only for a
 quieter, reflective line. Never the theme of the last midday carousel or evening quote.""",
         "CAPTION_END": "one short question that invites a comment",
-        "CTA_RULES": "Product promotion: none in early posts. Never mention products, links or sales.",
+        "CTA_RULES": "Product promotion: none in early posts. Never mention products or sales (the general call to\n"
+                     "action above is fine).",
         "FB_NOTE": "Facebook gets the same text.",
     },
     "midday": {
@@ -145,7 +146,8 @@ render("quote", "<slot>", {
     "CAPTION_END": "one short question that invites a comment (early), or an invitation to reflect or comment -\n"
                    "a question is fine - then a short save prompt on its own line, e.g. \"Save this for the next hard\n"
                    "day.\" (evening only; vary it)",
-    "CTA_RULES": "Early posts - no product promotion: never mention products, links or sales.\n" + _cta,
+    "CTA_RULES": "Early posts - no product promotion: never mention products or sales (the general call to\n"
+                 "action above is fine).\n" + _cta,
     "FB_NOTE": 'Facebook gets the same image (early) or the Reel as a video (evening) with the same text, with\n'
                '"Link in bio." turned into the Gumroad link by the code.',
     "REEL_STEPS": "REEL",

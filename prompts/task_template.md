@@ -50,6 +50,10 @@ time explore. Never repeat the theme of either of the last 2 posts.
 Mark 1-4 key words per slide with *asterisks* - they are drawn in brand red.
 Caption: concise English, first line = the hook/quote, then 1-2 short lines, then
 {{CAPTION_END}}. No hashtags inside the caption.
+The very last caption line is ONE short call to action that ends with exactly "Link in bio." - vary
+it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop waiting? Link in bio." On a
+product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
+it into the Linktree or product link on Facebook and YouTube and leaves it out where links do not work.)
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 

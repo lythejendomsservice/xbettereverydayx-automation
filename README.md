@@ -49,6 +49,10 @@ Since 5/12-2026 the 07:00 quote and the 13:00 carousel go to YouTube too: after 
 its three slides (the swipe label painted out, a dip to black between slides), each with its own original sound.
 `short()` uploads at most once - a cut-off upload is reported, never repeated.
 
+Since 5/12-2026 every caption ends with one short call to action ending in "Link in bio." The bio link is the
+Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook and YouTube get the Linktree link
+(or the product link on a product day); TikTok and Pinterest leave the line out.
+
 ## Repo layout
 
 | Path | What |

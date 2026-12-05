@@ -163,7 +163,8 @@ check("render: no line is only punctuation", all(any(c.isalnum() for c in ln) fo
 fb = ns["fb_caption"]
 check("evening FB: the Circle Audit line gets its Gumroad link",
       fb("evening", EVENING["caption"]).endswith("Get it here: https://xbettereverydayx.gumroad.com/l/wzidk"))
-check("FB: a line about an unknown product is removed", "Link in bio" not in fb("midday", "Hook\n\nBuy it. Link in bio.\n\n#x"))
+check("FB: a general call to action gets the Linktree link", fb("midday", "Hook\n\nSerious about change? Link in bio.\n\n#x")
+      == "Hook\n\nSerious about change? https://linktr.ee/xBetterEverydayx\n\n#x")
 DR_LINE = "Want a plan for the next 30 days? The 30-Day Discipline Reset gives you one hard thing a day. Link in bio."
 check("FB: the Discipline Reset line gets its Gumroad link",
       fb("midday", "Hook\n\n" + DR_LINE).endswith("Get it here: https://xbettereverydayx.gumroad.com/l/discipline-reset"))
@@ -174,6 +175,10 @@ check("IG: ... or the product itself", igc(cap, "https://xbettereverydayx.gumroa
 txt, dropped = igc(cap, "https://xbettereverydayx.gumroad.com/l/mzopo")
 check("IG: the product line goes when the bio leads to another product, no empty gap left",
       DR_LINE not in txt and dropped == [DR_LINE] and "\n\n\n" not in txt and txt.endswith("#discipline"), repr(txt))
+CTA = "Hook line\n\nShort line.\n\nSerious about change? Link in bio.\n\n#xbettereverydayx"
+check("IG: with the Linktree in bio, product lines and the call to action stay",
+      igc(cap, "https://linktr.ee/xBetterEverydayx")[0] == cap and igc(CTA, "https://linktr.ee/xBetterEverydayx/")[0] == CTA)
+check("IG: the call to action goes when the bio leads to a single product", igc(CTA, "https://xbettereverydayx.gumroad.com/l/mzopo")[1] != [])
 check("IG: a Circle Audit line goes when the bio is the Discipline Reset",
       igc(EVENING["caption"], "https://xbettereverydayx.gumroad.com/l/discipline-reset")[1] != [])
 

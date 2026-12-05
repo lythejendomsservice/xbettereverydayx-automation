@@ -148,6 +148,9 @@ PRODUCT_PINS = [
 ]
 GUMROAD_URL = PRODUCTS["circle audit"]
 STORE_URL = "https://xbettereverydayx.gumroad.com"  # the bio link should be the store, so every product is one tap away
+# Simon set up Linktree 5/12-2026 (Etsy, Gumroad, Amazon): the bio link on every profile. A general call to action
+# ("Serious about change? Link in bio.") ends every caption; Facebook and YouTube get this link instead.
+LINKTREE_URL = "https://linktr.ee/xBetterEverydayx"
 REPO_RAW = "https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/"
 ASSET_DIR = "/tmp/xbe_assets"
 ASSET_FILES = ["brand/x_mark.png", "brand/wordmark.png", "fonts/Montserrat-ExtraBold.ttf",
@@ -400,29 +403,33 @@ def _publish_instagram(slot, caption, up, alt_text):
 # ---------------------------------------------------------------- Facebook
 
 def fb_caption(slot, caption):
-    """A '... Link in bio.' product line gets the product's Gumroad link on Facebook (links are clickable there);
-    a line about an unknown product is dropped on Facebook."""
+    """A '... Link in bio.' product line gets the product's Gumroad link on Facebook and YouTube (links are clickable
+    there); any other '... Link in bio.' line (the general call to action) gets the Linktree link."""
     out = []
     for ln in caption.split("\n"):
         if ln.rstrip().endswith("Link in bio."):
             url = next((u for name, u in PRODUCTS.items() if name in ln.lower()), None)
-            if url:
-                out.append(ln.replace("Link in bio.", f"Get it here: {url}"))
+            out.append(ln.replace("Link in bio.", f"Get it here: {url}" if url else LINKTREE_URL))
             continue
         out.append(ln)
     return "\n".join(out)
 
 
+def _is_linktree(bio):
+    return bio.startswith("https://linktr.ee/") or bio.startswith("http://linktr.ee/") or bio.startswith("linktr.ee/")
+
+
 def ig_caption(caption, bio):
-    """Instagram: a '... Link in bio.' product line stays only when the bio link leads to that product or to the
-    store - otherwise the post would send people to the wrong place (seen 27/11-2026: the bio pointed to another
+    """Instagram: a '... Link in bio.' line stays only when the bio link is the Linktree, the store or (for a product
+    line) that product - otherwise the post would send people to the wrong place (seen 27/11-2026: the bio pointed to another
     product). Returns (caption, dropped lines)."""
     b = (bio or "").strip().rstrip("/").lower()
     out, dropped = [], []
     for ln in caption.split("\n"):
         if ln.rstrip().endswith("Link in bio."):
             url = next((u for name, u in PRODUCTS.items() if name in ln.lower()), None)
-            if not url or b not in (STORE_URL.lower(), url.rstrip("/").lower()):
+            ok = _is_linktree(b) or b == STORE_URL.lower() or (url and b == url.rstrip("/").lower())
+            if not ok:
                 dropped.append(ln.strip())
                 continue
         out.append(ln)
