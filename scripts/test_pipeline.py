@@ -568,8 +568,8 @@ def slot_lines(name):
 
 
 lines, text = slot_lines("quote.md")
-check("quote.md: the same slot line in all three cells (load, publish, finish)", len(lines) == 3
-      and len(set(lines)) == 1 and "finish(SLOT)" in text and "@@" not in text, lines)
+check("quote.md: the same slot line in all four cells (load, publish, finish, short)", len(lines) == 4
+      and len(set(lines)) == 1 and "finish(SLOT)" in text and "short(SLOT)" in text and "@@" not in text, lines)
 check("quote.md: no unfilled placeholders", "{{" not in text and "@@" not in text)
 
 
@@ -586,10 +586,11 @@ ns, _, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": yesterday_evening}]}, 
 check("quote.md at 07:05: prepare(early) says go", ns["prepare"](quote_slot(7, 5))["stop"] is False)
 ns, _, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": today_two}]}, now=at(20, 5))
 check("quote.md at 20:05: prepare(evening) says go", ns["prepare"](quote_slot(20, 5))["stop"] is False)
-for name, slot, cells in [("midday.md", "midday", 2), ("early.md", "early", 2), ("evening.md", "evening", 3)]:
+for name, slot, cells in [("midday.md", "midday", 3), ("early.md", "early", 3), ("evening.md", "evening", 4)]:
     lines_s, text_s = slot_lines(name)
-    check(f"{name}: SLOT = \"{slot}\" in all {cells} cells, finish step only for the Reel",
-          lines_s == [f'SLOT = "{slot}"'] * cells and ("finish(SLOT)" in text_s) == (cells == 3), lines_s)
+    check(f"{name}: SLOT = \"{slot}\" in all {cells} cells, finish step only for the Reel, Short step everywhere",
+          lines_s == [f'SLOT = "{slot}"'] * cells and ("finish(SLOT)" in text_s) == (cells == 4)
+          and "short(SLOT)" in text_s, lines_s)
 mid = open(os.path.join(ROOT, "prompts", "midday.md")).read()
 check("midday.md: Discipline Reset only on Tuesday and Friday, Facebook gets the link",
       "The 30-Day Discipline Reset" in mid and "Tuesday (weekday 2) and Friday (weekday 5)" in mid
