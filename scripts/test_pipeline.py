@@ -197,7 +197,7 @@ p = ns["prepare"]("midday")
 check("prepare at 23:30: stop (late)", p["stop"] and "late" in p["reasons"][0], p)
 r = ns["publish"](MORNING, "midday")
 check("publish at 23:30 without dry run: blocked by guard", r["stage"] == "guard" and not r["ok"], r)
-check("... and nothing written", all(c[0] == "INSTAGRAM_GET_IG_USER_MEDIA" for c in calls))
+check("... and nothing written", all(c[0] in ("INSTAGRAM_GET_IG_USER_MEDIA", "GMAIL_FETCH_EMAILS") for c in calls))
 
 # ---------------------------------------------------------------- real midday carousel run (faked API)
 OK_SCRIPT = {
@@ -728,6 +728,27 @@ rep_md = open(os.path.join(ROOT, "prompts", "weekly_report.md")).read()
 check("weekly_report.md: pins xbe_report.py by commit + SHA-256, learnings markers, read-only",
       "scripts/xbe_report.py" in rep_md and "HASH MISMATCH" in rep_md and "XBE-LEARNINGS-START" in rep_md
       and "{{" not in rep_md and "KUN" in rep_md)
+
+# ---------------------------------------------------------------- report lessons -> posts (5/12-2026)
+lf = ns["learnings_from"]
+html = ("<p>Rapport</p><p>XBE-LEARNINGS-START</p><ul><li>- Boundaries hooks did best on TikTok</li>"
+        "<li>&nbsp;</li><li>Carousels: lead with a question</li></ul><p>XBE-LEARNINGS-END</p>")
+check("learnings: lines between the markers, HTML stripped", lf(html) == ["Boundaries hooks did best on TikTok",
+                                                                          "Carousels: lead with a question"], lf(html))
+check("learnings: no markers -> nothing; at most 6 lines of 160 chars", lf("no markers") == [] and
+      len(lf("XBE-LEARNINGS-START\n" + "\n".join("x" * 300 for _ in range(9)) + "\nXBE-LEARNINGS-END")) == 6
+      and all(len(x) <= 160 for x in lf("XBE-LEARNINGS-START\n" + "y" * 300 + "\nXBE-LEARNINGS-END")))
+ns_l, calls_l, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": MEDIA}],
+                         "GMAIL_FETCH_EMAILS": [{"messages": [{"messageText": html}]}]}, now=at(13, 2))
+p = ns_l["prepare"]("midday")
+gm = [c for c in calls_l if c[0] == "GMAIL_FETCH_EMAILS"]
+check("prepare: reads only our own report ('from:me') and returns its lessons",
+      p["learnings"][0].startswith("Boundaries") and "from:me" in gm[0][1]["query"], p.get("learnings"))
+ns_l, _, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": MEDIA}]}, now=at(13, 2))
+check("prepare: no report or an error -> empty lessons, the run goes on", ns_l["prepare"]("midday")["learnings"] == [])
+boot_s = open(os.path.join(ROOT, "prompts", "midday.md")).read()
+check("prompts: the pipeline is loaded fresh in every cell (no 'already loaded' shortcut)",
+      "XBE_LOADED" not in boot_s and boot_s.count("exec(_b.decode") == boot_s.count("XBE_COMMIT = "))
 
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

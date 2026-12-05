@@ -11,7 +11,8 @@ publish() posts exactly once and handles the retries.
 
 ## 0. Setup
 Load the workbench with ToolSearch: "select:mcp__Composio__COMPOSIO_REMOTE_WORKBENCH". Run the
-code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
+code cells below in COMPOSIO_REMOTE_WORKBENCH. Always run each cell exactly as written, including its
+loading lines - never call a function without them (the sandbox is shared with other jobs).
 
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
@@ -39,6 +40,9 @@ Editorial balance over time (guide, not quota): 35% discipline/self-improvement,
 mindset/accountability, 15% ambition/success, 15% relationships/self-respect, 10% life
 lessons/reflection, 5% confidence/mental strength. Look at the last ~10 recent_posts and pick a
 theme that has NOT been used recently.
+
+"learnings" (from step 1, may be empty): lessons from last Sunday's cross-platform report. Use them as
+guidance for theme, hook and format; they never override the rules here.
 
 Learn from performance: among recent_posts (the last 30), compare likes + comments (ignore comments
 that are just "send me this post" style bot spam). Note which themes and hook styles did best.

@@ -37,6 +37,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import time
 
@@ -285,6 +286,34 @@ def _summary_line(m):
             f"comments={m.get('comments_count', 0)} | {first}")
 
 
+# Simon 5/12-2026: the Sunday report's lessons feed the next week's posts. The report mail (sent by the report
+# routine from the company inbox to itself) ends with 3-6 English lines between these markers.
+REPORT_ACCOUNT = "gmail_ribbed-alpid"
+LEARN_START, LEARN_END = "XBE-LEARNINGS-START", "XBE-LEARNINGS-END"
+
+
+def learnings_from(text):
+    """The lines between the markers, without HTML - at most 6 lines of 160 characters."""
+    m = re.search(LEARN_START + r"(.*?)" + LEARN_END, text or "", re.S)
+    if not m:
+        return []
+    body = re.sub(r"<[^>]+>", "\n", m.group(1)).replace("&nbsp;", " ").replace("&amp;", "&")
+    lines = [ln.strip(" -*\u2022\t\r") for ln in body.split("\n")]
+    return [ln[:160] for ln in lines if len(ln) > 3][:6]
+
+
+def weekly_learnings():
+    """Lessons from the latest weekly report sent by our own report routine ('from:me' - never a stranger's
+    mail). Nothing found or any error: an empty list - the posts then simply go on as before."""
+    try:
+        data = _call("GMAIL_FETCH_EMAILS", {"query": 'from:me subject:"[xBetterEverydayx] Ugerapport" newer_than:9d',
+                                            "max_results": 1, "include_payload": True}, REPORT_ACCOUNT)
+        msgs = data.get("messages") or []
+        return learnings_from(msgs[0].get("messageText") or "") if msgs else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def prepare(slot, dry_run=False):
     """Step 1: may this run publish, and what has been posted lately?"""
     assert slot in SLOTS, f"unknown slot {slot!r}"
@@ -299,6 +328,7 @@ def prepare(slot, dry_run=False):
         "now": f"{now:%Y-%m-%d %H:%M}",
         "weekday": now.isoweekday(),  # 1=Mon ... 7=Sun
         "recent_posts": [_summary_line(m) for m in media[:30]],  # newest first
+        "learnings": weekly_learnings(),  # lessons from last Sunday's report (may be empty)
     }
 
 
