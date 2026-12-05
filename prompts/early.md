@@ -17,7 +17,7 @@ loading lines - never call a function without them (the sandbox is shared with o
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
+XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
@@ -84,7 +84,7 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
+XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
@@ -123,7 +123,7 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
+XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
