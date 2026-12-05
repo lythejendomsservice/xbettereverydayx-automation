@@ -16,10 +16,10 @@ code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "5e8fb959dbf2f6864bb37518d962b5caf8c21a62"
+XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
-             "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "a44c321aa33b77b6b1140e41609e530ce977ed0a0dd29985b5d3c92f3cffbe9a"}
+             "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
+             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -98,10 +98,10 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "5e8fb959dbf2f6864bb37518d962b5caf8c21a62"
+XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
-             "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "a44c321aa33b77b6b1140e41609e530ce977ed0a0dd29985b5d3c92f3cffbe9a"}
+             "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
+             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -131,10 +131,10 @@ Read r:
   "xBetterEverydayx <slot>: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "5e8fb959dbf2f6864bb37518d962b5caf8c21a62"
+XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
-             "scripts/xbe_reel.py": "2e0143fdde5e09fff71f77dd03ef078226f0eb7d73e007910933069046f5546b",
-             "scripts/xbe_pipeline.py": "a44c321aa33b77b6b1140e41609e530ce977ed0a0dd29985b5d3c92f3cffbe9a"}
+             "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
+             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -155,9 +155,31 @@ print(json.dumps(finish(SLOT), indent=1))
 - "ok" is false at any other stage: send a PushNotification "xBetterEverydayx <slot>: <stage>
   failed" with the errors. Do not run publish() again - it may already have posted.
 
+## 3b. YouTube Short (only when r has a "short" field - the 07:00 and 13:00 posts)
+After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns today's post into a
+YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
+```python
+import hashlib, json, urllib.request
+XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
+XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
+             "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
+             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
+if globals().get("XBE_LOADED") != XBE_COMMIT:
+    for _p, _h in XBE_FILES.items():
+        _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
+        if hashlib.sha256(_b).hexdigest() != _h:
+            raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
+        exec(_b.decode("utf-8"))
+    XBE_LOADED = XBE_COMMIT
+SLOT = "early" if now_cph().hour < 14 else "evening"  # this routine runs at 07:00 and 20:00
+print(json.dumps(short(SLOT), indent=1))
+```
+If "youtube" starts with "FAILED", or "ok" is false, send ONE PushNotification "xBetterEverydayx <slot>:
+Instagram OK, YouTube Short failed" with the error. A Short failing never undoes the post.
+
 ## 4. Finish
 On success: no notification. Do not send emails.
 
 DRY RUN - only if this run's extra message says DRY RUN: call prepare(SLOT, dry_run=True) and
-publish(CONTENT, SLOT, dry_run=True) instead. Nothing is posted (the code makes sure of it).
+publish(CONTENT, SLOT, dry_run=True) instead, and short(SLOT, dry_run=True) when r has "short". Nothing is posted (the code makes sure of it).
 Report the result and the image links, and send no notification.
