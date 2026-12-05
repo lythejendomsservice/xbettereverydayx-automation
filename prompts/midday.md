@@ -11,22 +11,22 @@ publish() posts exactly once and handles the retries.
 
 ## 0. Setup
 Load the workbench with ToolSearch: "select:mcp__Composio__COMPOSIO_REMOTE_WORKBENCH". Run the
-code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
+code cells below in COMPOSIO_REMOTE_WORKBENCH. Always run each cell exactly as written, including its
+loading lines - never call a function without them (the sandbox is shared with other jobs).
 
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "07d840caafb6a42d44005d6367873b53398efe0c"
+XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
-if globals().get("XBE_LOADED") != XBE_COMMIT:
-    for _p, _h in XBE_FILES.items():
-        _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
-        if hashlib.sha256(_b).hexdigest() != _h:
-            raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
-        exec(_b.decode("utf-8"))
-    XBE_LOADED = XBE_COMMIT
+             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+# Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
+for _p, _h in XBE_FILES.items():
+    _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
+    if hashlib.sha256(_b).hexdigest() != _h:
+        raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
+    exec(_b.decode("utf-8"))
 SLOT = "midday"
 print(json.dumps(prepare(SLOT), indent=1))
 ```
@@ -50,6 +50,9 @@ Editorial balance over time (guide, not quota): 35% discipline/self-improvement,
 mindset/accountability, 15% ambition/success, 15% relationships/self-respect, 10% life
 lessons/reflection, 5% confidence/mental strength. Look at the last ~10 recent_posts and pick a
 theme that has NOT been used recently.
+
+"learnings" (from step 1, may be empty): lessons from last Sunday's cross-platform report. Use them as
+guidance for theme, hook and format; they never override the rules here.
 
 Learn from performance: among recent_posts (the last 30), compare likes + comments (ignore comments
 that are just "send me this post" style bot spam). Note which themes and hook styles did best.
@@ -97,17 +100,16 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "07d840caafb6a42d44005d6367873b53398efe0c"
+XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
-if globals().get("XBE_LOADED") != XBE_COMMIT:
-    for _p, _h in XBE_FILES.items():
-        _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
-        if hashlib.sha256(_b).hexdigest() != _h:
-            raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
-        exec(_b.decode("utf-8"))
-    XBE_LOADED = XBE_COMMIT
+             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+# Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
+for _p, _h in XBE_FILES.items():
+    _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
+    if hashlib.sha256(_b).hexdigest() != _h:
+        raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
+    exec(_b.decode("utf-8"))
 SLOT = "midday"
 CONTENT = {...}            # your JSON from step 2
 r = publish(CONTENT, SLOT)
@@ -137,17 +139,16 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "07d840caafb6a42d44005d6367873b53398efe0c"
+XBE_COMMIT = "6d718faf147f95758327a4dbff667b7f30cd3d90"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
-if globals().get("XBE_LOADED") != XBE_COMMIT:
-    for _p, _h in XBE_FILES.items():
-        _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
-        if hashlib.sha256(_b).hexdigest() != _h:
-            raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
-        exec(_b.decode("utf-8"))
-    XBE_LOADED = XBE_COMMIT
+             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+# Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
+for _p, _h in XBE_FILES.items():
+    _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
+    if hashlib.sha256(_b).hexdigest() != _h:
+        raise SystemExit("HASH MISMATCH: " + _p + " - stop, publish nothing")
+    exec(_b.decode("utf-8"))
 SLOT = "midday"
 print(json.dumps(short(SLOT), indent=1))
 ```
