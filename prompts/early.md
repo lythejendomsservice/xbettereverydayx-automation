@@ -16,10 +16,10 @@ code cells below in COMPOSIO_REMOTE_WORKBENCH (state is kept between cells).
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
+XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
+             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -65,10 +65,15 @@ quieter, reflective line. Never the theme of the last midday carousel or evening
 Mark 1-4 key words per slide with *asterisks* - they are drawn in brand red.
 Caption: concise English, first line = the hook/quote, then 1-2 short lines, then
 one short question that invites a comment. No hashtags inside the caption.
+The very last caption line is ONE short call to action that ends with exactly "Link in bio." - vary
+it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop waiting? Link in bio." On a
+product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
+it into the Linktree or product link on Facebook and YouTube and leaves it out where links do not work.)
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 
-Product promotion: none in early posts. Never mention products, links or sales.
+Product promotion: none in early posts. Never mention products or sales (the general call to
+action above is fine).
 
 Self-check before rendering - is it meaningful, original, scroll-stopping, relatable, clear,
 grammatically perfect English, on-brand, valuable? If not, rewrite.
@@ -76,10 +81,10 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
+XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
+             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -116,10 +121,10 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "550a7e7ba899d8da75bfbc7a0cbf83ef275d38f7"
+XBE_COMMIT = "c7f0bfc4a690bf1991ba22f25623b6434600f8b5"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "7c0d47404c906b4295a3f5c21d3a486a47a1188276067667157e383281736783"}
+             "scripts/xbe_pipeline.py": "1501043168afa9c530816715bc2cc54d8704b60f61a07263c7855b9c8f207b71"}
 if globals().get("XBE_LOADED") != XBE_COMMIT:
     for _p, _h in XBE_FILES.items():
         _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
