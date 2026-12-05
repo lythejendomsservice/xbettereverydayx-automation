@@ -750,5 +750,64 @@ boot_s = open(os.path.join(ROOT, "prompts", "midday.md")).read()
 check("prompts: the pipeline is loaded fresh in every cell (no 'already loaded' shortcut)",
       "XBE_LOADED" not in boot_s and boot_s.count("exec(_b.decode") == boot_s.count("XBE_COMMIT = "))
 
+# ---------------------------------------------------------------- comments + keyword DM (5/12-2026)
+cns = {"__name__": "xbe_community_test"}
+exec(open(os.path.join(ROOT, "scripts", "xbe_community.py")).read(), cns)
+cns["STATE_DIRS"] = [tempfile.mkdtemp(prefix="xbe_comm_")]
+NOW_C = dt.datetime(2026, 12, 6, 19, 40, tzinfo=dt.timezone.utc)
+CF = {
+    "INSTAGRAM_GET_IG_USER_MEDIA": {"data": [{"id": "m1", "caption": "Hook", "timestamp": "2026-12-06T12:00:00+0000",
+                                              "permalink": "p1"}]},
+    "INSTAGRAM_GET_IG_MEDIA_COMMENTS": {"data": [
+        {"id": "c1", "text": "This hit hard, proof that I needed it", "username": "anna", "from": {"id": "u1"},
+         "timestamp": "2026-12-06T13:00:00+0000"},
+        {"id": "c2", "text": "Love it", "username": "bob", "from": {"id": "u2"}, "timestamp": "2026-12-06T13:00:00+0000",
+         "replies": {"data": [{"username": "xbettereverydayx", "text": "Thanks Bob"}]}},
+        {"id": "c3", "text": "mine", "username": "xbettereverydayx", "timestamp": "2026-12-06T13:00:00+0000"}]},
+    "FACEBOOK_GET_PAGE_POSTS": {"data": [{"id": "1033703049835931_9", "message": "Hook F", "permalink_url": "pf"}]},
+    "FACEBOOK_GET_COMMENTS": {"data": [{"id": "f1", "message": "PROOF", "from": {"id": "fu1", "name": "Carl"},
+                                        "created_time": "2026-12-06T14:00:00+0000"}]},
+    "YOUTUBE_LIST_CHANNEL_VIDEOS": {"items": [{"snippet": {"publishedAt": "2026-12-06T12:00:00Z", "title": "T",
+                                                           "resourceId": {"videoId": "v1"}}}]},
+    "YOUTUBE_LIST_COMMENT_THREADS2": {"items": [{"snippet": {"topLevelComment": {"id": "y1", "snippet": {
+        "authorDisplayName": "Dee", "authorChannelId": {"value": "UCx"}, "textDisplay": "proof",
+        "publishedAt": "2026-12-06T15:00:00Z"}}}}]},
+    "INSTAGRAM_POST_IG_COMMENT_REPLIES": {"id": "r1"}, "FACEBOOK_CREATE_COMMENT": {"id": "r2"},
+    "YOUTUBE_CREATE_COMMENT_REPLY": {"id": "r3"},
+}
+ccalls, dms = [], []
+cns["run_composio_tool"] = lambda slug, args, account=None: (ccalls.append(slug) or {"successful": True, "data": CF[slug]}, None)
+cns["proxy_execute"] = lambda method, ep, tk, body=None, **k: (dms.append((tk, ep, body)) or {"message_id": "dm1"}, None)
+check("community: keyword matches as a word only", cns["has_keyword"]("proof!") and cns["has_keyword"]("PROOF")
+      and not cns["has_keyword"]("waterproof jacket") and not cns["has_keyword"]("proofread"))
+check("community: reply rules (no links, hashtags, all caps; 3-25 words)",
+      cns["valid_message"]("Glad it landed, Anna. Keep going.") is None and cns["valid_message"]("Thanks!") == "length"
+      and cns["valid_message"]("See linktr.ee/x and https://x.com now ok") and cns["valid_message"]("YOU GOT THIS KING NOW"))
+col = cns["collect"](NOW_C)
+ids = {c["comment_id"] for c in col["comments"]}
+check("community: collects IG, FB, YouTube; skips our own and already answered comments",
+      ids == {"c1", "f1", "y1"} and col["errors"] == [], (ids, col["errors"]))
+check("community: keyword only counts on Instagram and Facebook (YouTube has no DM)",
+      {c["comment_id"]: c["keyword"] for c in col["comments"]} == {"c1": True, "f1": True, "y1": False})
+plan = {"replies": [{"platform": "instagram", "comment_id": "c1", "message": "Glad it landed, Anna. Keep showing up."},
+                    {"platform": "youtube", "comment_id": "y1", "message": "Proof beats motivation, Dee. Every day."}],
+        "dm": ["c1", "f1"]}
+r = cns["act"](plan, NOW_C)
+check("community: replies posted once; no DM while the promo is not live",
+      len(r["replied"]) == 2 and dms == [] and all(s["why"] == "promo not live" for s in r["skipped"]), r)
+r2 = cns["act"](plan, NOW_C)
+check("community: a second run never replies to the same comment again",
+      r2["replied"] == [] and ccalls.count("INSTAGRAM_POST_IG_COMMENT_REPLIES") == 1, r2)
+cns["PROMO"]["active"] = True
+r3 = cns["act"]({"dm": ["c1", "f1", "y1"]}, NOW_C)
+check("community: promo live -> one private reply per keyword comment on IG and FB, none on YouTube",
+      len(r3["dms"]) == 2 and {d[0] for d in dms} == {"instagram", "facebook"}
+      and dms[0][2]["recipient"]["comment_id"] in ("c1", "f1") and "NOZERO50" in dms[0][2]["message"]["text"]
+      and any(s["comment_id"] == "y1" for s in r3["skipped"]), r3)
+r4 = cns["act"]({"dm": ["c1", "f1"]}, NOW_C)
+check("community: the code is never sent twice", r4["dms"] == [] and len(dms) == 2, r4)
+check("community: promo ends after its last day", not cns["promo_live"](dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc)))
+cns["PROMO"]["active"] = False
+
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)
