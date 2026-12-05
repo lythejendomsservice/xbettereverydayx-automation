@@ -115,12 +115,14 @@ def _instagram(since):
             continue
         cs = _list(_rc("INSTAGRAM_GET_IG_MEDIA_COMMENTS", {"ig_media_id": m["id"], "limit": 100, "fields":
                                                            "id,text,username,timestamp,parent_id,from,"
-                                                           "replies{id,username,text}"}, IG))
+                                                           "replies{id,username,from,text}"}, IG))
         for c in cs:
-            if c.get("parent_id") or (c.get("username") or "").lower() == IG_NAME:
+            name = c.get("username") or (c.get("from") or {}).get("username") or ""
+            if c.get("parent_id") or name.lower() == IG_NAME:
                 continue
-            ours = any((r.get("username") or "").lower() == IG_NAME for r in _list(c.get("replies")))
-            out.append({"platform": "instagram", "comment_id": c["id"], "author": c.get("username"),
+            ours = any(((r.get("username") or (r.get("from") or {}).get("username") or "").lower() == IG_NAME)
+                       for r in _list(c.get("replies")))
+            out.append({"platform": "instagram", "comment_id": c["id"], "author": name,
                         "user_id": (c.get("from") or {}).get("id") or c.get("username"), "text": c.get("text"),
                         "time": c.get("timestamp"), "we_replied": ours, "post": m.get("permalink"),
                         "post_hook": (m.get("caption") or "").split("\n")[0][:90]})

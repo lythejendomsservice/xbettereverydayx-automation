@@ -17,7 +17,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PINNED = {"H_RENDERER": "prompts/renderer_inline.py", "H_REEL": "scripts/xbe_reel.py",
-          "H_PIPELINE": "scripts/xbe_pipeline.py", "H_REPORT": "scripts/xbe_report.py"}
+          "H_PIPELINE": "scripts/xbe_pipeline.py", "H_REPORT": "scripts/xbe_report.py",
+          "H_COMMUNITY": "scripts/xbe_community.py"}
 
 commit = sys.argv[1] if len(sys.argv) > 1 else subprocess.check_output(
     ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -161,3 +162,19 @@ assert "{{" not in rep
 with open(os.path.join(HERE, "weekly_report.md"), "w") as f:
     f.write(rep)
 print("weekly_report", len(rep), "chars")
+
+# Comments once a day on IG, FB and YouTube + the keyword-DM discount (Simon 5/12-2026): scripts/xbe_community.py
+# at the same pinned commit, loaded fresh in every cell.
+load = ("import hashlib, json, urllib.request\n"
+        f'XBE_COMMIT = "{commit}"\n'
+        f'_p, _h = "scripts/xbe_community.py", "{hashes["H_COMMUNITY"]}"\n'
+        '_b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/'
+        'xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()\n'
+        "if hashlib.sha256(_b).hexdigest() != _h:\n"
+        '    raise SystemExit("HASH MISMATCH: " + _p + " - stop, post nothing")\n'
+        'exec(_b.decode("utf-8"))')
+com = open(os.path.join(HERE, "community.tpl.md")).read().replace("@@LOAD@@", load)
+assert "@@" not in com and "{{" not in com
+with open(os.path.join(HERE, "community.md"), "w") as f:
+    f.write(com)
+print("community", len(com), "chars")

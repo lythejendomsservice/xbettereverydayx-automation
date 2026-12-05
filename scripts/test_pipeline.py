@@ -809,5 +809,10 @@ check("community: the code is never sent twice", r4["dms"] == [] and len(dms) ==
 check("community: promo ends after its last day", not cns["promo_live"](dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc)))
 cns["PROMO"]["active"] = False
 
+com_md = open(os.path.join(ROOT, "prompts", "community.md")).read()
+check("community.md: pins xbe_community.py in both cells, act() once, never calls platform tools directly",
+      com_md.count('"scripts/xbe_community.py"') == 2 and com_md.count("HASH MISMATCH") == 2 and "act(PLAN)" in com_md
+      and "ONCE" in com_md and "@@" not in com_md)
+
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)
