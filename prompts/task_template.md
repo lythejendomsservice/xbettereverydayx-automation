@@ -85,9 +85,20 @@ Read r:
 - "ok" is false at any other stage: send a PushNotification "xBetterEverydayx {{SLOT}}: <stage>
   failed" with the errors. Do not run publish() again - it may already have posted.
 
+## 3b. YouTube Short (only when r has a "short" field - the 07:00 and 13:00 posts)
+After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns today's post into a
+YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
+```python
+@@BOOTSTRAP@@
+{{SLOT_CODE}}
+print(json.dumps(short(SLOT), indent=1))
+```
+If "youtube" starts with "FAILED", or "ok" is false, send ONE PushNotification "xBetterEverydayx {{SLOT}}:
+Instagram OK, YouTube Short failed" with the error. A Short failing never undoes the post.
+
 ## 4. Finish
 On success: no notification. Do not send emails.
 
 DRY RUN - only if this run's extra message says DRY RUN: call prepare(SLOT, dry_run=True) and
-publish(CONTENT, SLOT, dry_run=True) instead. Nothing is posted (the code makes sure of it).
+publish(CONTENT, SLOT, dry_run=True) instead, and short(SLOT, dry_run=True) when r has "short". Nothing is posted (the code makes sure of it).
 Report the result and the image links, and send no notification.

@@ -598,5 +598,63 @@ for name in ("early.md", "midday.md", "evening.md", "quote.md"):
     text_s = open(os.path.join(ROOT, "prompts", name)).read()
     check(f"{name}: pins the Reel module too", text_s.count('"scripts/xbe_reel.py"') == text_s.count("XBE_COMMIT = ") >= 2)
 
+# ---------------------------------------------------------------- YouTube Shorts for 07 and 13 (5/12-2026)
+day = dt.date(2026, 12, 5)
+check("shorts: sounds differ from the day's Reel and from each other",
+      len({ns["sound_for_day"](day), ns["sound_for_short"](day, "early"), ns["sound_for_short"](day, "midday")}) == 3)
+s_sh = dict(s, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt7"}}])
+ns, calls, _ = load({k: list(v) for k, v in s_sh.items()}, now=at(7, 5), fake_reel=True)
+r = ns["publish"](EARLY, "early")
+check("shorts: publish (early) saves the Short, does not upload it", r["short"].startswith("pending")
+      and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls], r)
+r1 = ns["short"]("early")
+r2 = ns["short"]("early")
+yt = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]
+check("shorts: early Short on YouTube exactly once, public, #Shorts title, Reel animation", r1["ok"]
+      and r1["youtube"] == "ok https://youtube.com/shorts/yt7" and r2["youtube"] == r1["youtube"] and len(yt) == 1
+      and yt[0][1]["privacyStatus"] == "public" and yt[0][1]["title"].endswith("#Shorts")
+      and ns["_last_sound"] == ns["sound_for_short"](at(7, 5).date(), "early"), (r1, r2))
+check("shorts: evening needs none, no saved post -> lost", ns["short"]("evening")["youtube"].startswith("not needed")
+      and load(now=at(13, 5))[0]["short"]("midday")["stage"] == "lost")
+st = ns["_load_key"](ns["_short_key"]("early"))
+st["youtube"] = "started"
+ns["_save_reel"](st)
+r3 = ns["short"]("early")
+check("shorts: a cut-off upload is never repeated", not r3["ok"] and r3["warnings"] and len(
+      [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, r3)
+s_mid = dict(OK_SCRIPT, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt13"}}])
+ns, calls, _ = load({k: list(v) for k, v in s_mid.items()}, now=at(13, 5), fake_reel=True)
+seen = {}
+
+
+def fake_slideshow(paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None, sound=None):
+    seen.update(paths=list(paths), sound=sound)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "short.mp4"), "wb") as fh:
+        fh.write(b"x" * 1000)
+    return {"ok": True, "errors": [], "video": os.path.join(out_dir, "short.mp4"), "duration": 11.2, "sound": sound}
+
+
+ns["render_slideshow"] = fake_slideshow
+r = ns["publish"](MORNING, "midday")
+shutil.rmtree(ns["OUT_DIR"], ignore_errors=True)  # the Short must not depend on /tmp/xbe_out surviving
+r1 = ns["short"]("midday")
+check("shorts: midday carousel -> slideshow of the 3 kept slides -> YouTube once", r["ok"] and r1["ok"]
+      and len(seen["paths"]) == 3 and all(os.path.exists(x) for x in seen["paths"])
+      and [c[0] for c in calls].count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 1, (r, r1))
+ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": MEDIA}]}, now=at(13, 5), fake_reel=True)
+ns["render_slideshow"] = fake_slideshow
+r = ns["publish"](MORNING, "midday", dry_run=True)
+r1 = ns["short"]("midday", dry_run=True)
+check("shorts: dry run renders and uploads the Short, posts nothing", r1["ok"] and r1["stage"] == "dry_run_done"
+      and all(c[0] == "INSTAGRAM_GET_IG_USER_MEDIA" for c in calls), r1)
+if shutil.which("ffmpeg"):
+    ns, _, _ = load()
+    out_dir = tempfile.mkdtemp(prefix="xbe_car_")
+    res = ns["render"](dict(MORNING), out_dir, [])
+    sr = ns["render_slideshow"](res["files"], "dark", os.path.join(out_dir, "short"), sound="calm")
+    check("shorts render: carousel slideshow H.264 + AAC 1080x1920, 11.2 s", res["ok"] and sr["ok"]
+          and abs(sr["duration"] - 11.2) < 0.1, sr)
+
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

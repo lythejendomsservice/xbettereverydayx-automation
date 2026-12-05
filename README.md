@@ -44,6 +44,11 @@ After Facebook the evening Reel is uploaded as a public YouTube Short and, throu
 app; free plan ~20 posts a month, so every other day for now), scheduled to TikTok three minutes later. No blind
 retry for video: a failure is reported once. AI is disclosed only where a platform requires it (Etsy, KDP).
 
+Since 5/12-2026 the 07:00 quote and the 13:00 carousel go to YouTube too: after the post, the routine runs
+`short(slot)` once. The quote becomes a Short with the Reel's word-by-word animation, the carousel a slideshow of
+its three slides (the swipe label painted out, a dip to black between slides), each with its own original sound.
+`short()` uploads at most once - a cut-off upload is reported, never repeated.
+
 ## Repo layout
 
 | Path | What |

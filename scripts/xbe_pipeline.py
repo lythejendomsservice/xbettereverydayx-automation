@@ -75,6 +75,10 @@ MC_ACCOUNT = "metricool_mcp_slummy-offing"
 MC_BRAND = "8426615"
 TIKTOK_EVERY_OTHER_DAY = True
 REEL_STEPS_AFTER_IG = ("facebook", "pinterest", "youtube", "tiktok")
+# Simon 5/12-2026: the 07 quote and the 13 carousel go to YouTube too, as Shorts (the quote animated like the Reel,
+# the carousel as a slideshow). publish() saves what short() needs; short() runs in its own cell, once.
+SHORT_SLOTS = ("early", "midday")
+SHORT_DIR = "/tmp/xbe_short"
 # AI is disclosed only where the platform requires it (Etsy, KDP) - Simon 28/11-2026. Our posts are code-rendered
 # text graphics, not realistic AI media, so pins, Shorts and TikToks carry no AI label.
 PRODUCT_PINS_START = _dt.date(2026, 11, 29)  # day 0 posts PRODUCT_PINS[0]; after the last one: no more product pins
@@ -582,7 +586,20 @@ def _save_reel(st):
 
 
 def _load_reel(slot):
-    key = _reel_key(slot)
+    return _load_key(_reel_key(slot))
+
+
+def _state_dir():
+    for d in REEL_STATE_DIRS:
+        try:
+            os.makedirs(d, exist_ok=True)
+            return d
+        except OSError:
+            continue
+    raise RuntimeError("no writable state folder")
+
+
+def _load_key(key):
     if key in _REELS:
         return _REELS[key]
     for d in REEL_STATE_DIRS:
@@ -821,6 +838,77 @@ def finish(slot):
         return out
 
 
+# ---------------------------------------------------------------- YouTube Shorts for 07 and 13
+
+def _short_key(slot, dry_run=False):
+    return f"{now_cph():%Y-%m-%d}_{slot}_short" + ("_dry" if dry_run else "")
+
+
+def _save_short(slot, content, caption, files, dry_run=False):
+    """Keep what short() needs - the text, or a copy of the slides - in the state folder (survives a restart)."""
+    key = _short_key(slot, dry_run)
+    d = _state_dir()
+    kept = []
+    for i, f in enumerate(files):
+        dst = os.path.join(d, f"{key}_{i}{os.path.splitext(f)[1] or '.png'}")
+        shutil.copyfile(f, dst)
+        kept.append(dst)
+    slide = content["slides"][0]
+    _save_reel({"key": key, "slot": slot, "caption": caption, "text": slide["text"], "style": slide.get("style"),
+                "theme": content.get("theme", "dark"), "files": kept, "youtube": None})
+    return "pending - run short()"
+
+
+def short(slot, dry_run=False):
+    """Step 3b (07 and 13): today's post as a YouTube Short - rendered, uploaded and posted at most once."""
+    out = {"slot": slot, "dry_run": dry_run, "ok": False, "stage": "short", "errors": [], "warnings": []}
+    try:
+        if slot not in SHORT_SLOTS:
+            out.update(ok=True, stage="done", youtube="not needed (the Reel goes to YouTube itself)")
+            return out
+        st = _load_key(_short_key(slot, dry_run))
+        if not st:
+            out["stage"] = "lost"
+            out["errors"] = ["no post saved for a Short in this slot today - run publish() first"]
+            return out
+        if st.get("youtube"):
+            out.update(ok=str(st["youtube"]).startswith("ok"), stage="done", youtube=st["youtube"])
+            if st["youtube"] == "started":
+                out["warnings"].append("an earlier upload was cut off - check YouTube by hand, not uploaded again")
+            return out
+        out["stage"] = "video"
+        shutil.rmtree(SHORT_DIR, ignore_errors=True)
+        sound = sound_for_short(now_cph().date(), slot)  # noqa: F821 (xbe_reel.py)
+        if slot == "midday":
+            rr = render_slideshow(st["files"], st["theme"], SHORT_DIR, sound=sound)  # noqa: F821
+        else:
+            rr = render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound)  # noqa: F821
+        if not rr["ok"]:
+            out["errors"] = rr["errors"]
+            return out
+        out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
+        out["stage"] = "upload"
+        vid = upload(rr["video"])
+        out["video"] = vid["url"]
+        if dry_run:
+            out.update(ok=True, stage="dry_run_done", title=short_title(st["caption"]))
+            return out
+        out["stage"] = "youtube"
+        st["youtube"] = "started"  # a cut-off call must never lead to a second copy
+        _save_reel(st)
+        try:
+            st["youtube"] = _reel_youtube({"slot": slot, "caption": st["caption"],
+                                           "video": {"name": vid["name"], "s3key": vid["s3key"]}})
+        except Exception as ex:  # noqa: BLE001
+            st["youtube"] = f"FAILED: {ex}"
+        _save_reel(st)
+        out.update(ok=st["youtube"].startswith("ok"), stage="done", youtube=st["youtube"])
+        return out
+    except Exception as ex:  # noqa: BLE001
+        out["errors"].append(f"{type(ex).__name__}: {ex}")
+        return out
+
+
 # ---------------------------------------------------------------- the whole run
 
 def publish(content, slot, dry_run=False):
@@ -863,6 +951,8 @@ def publish(content, slot, dry_run=False):
         out["images"] = [u["url"] for u in up]  # direct links (valid ~1 h) - for checking the slides
         if dry_run:
             out.update(ok=True, stage="dry_run_done", caption=caption, facebook_caption=fb_caption(slot, caption))
+            if slot in SHORT_SLOTS:
+                out["short"] = _save_short(slot, content, caption, res["files"], dry_run=True)
             return out
 
         out["stage"] = "instagram"
@@ -897,6 +987,11 @@ def publish(content, slot, dry_run=False):
                     out["product_pin"] = _product_pin(globals().get("XBE_COMMIT", "main"))
                 except Exception as ex:  # noqa: BLE001
                     out["product_pin"] = f"FAILED: {ex}"
+        if slot in SHORT_SLOTS:
+            try:
+                out["short"] = _save_short(slot, content, caption, res["files"])
+            except Exception as ex:  # noqa: BLE001
+                out["short"] = f"FAILED: {ex}"
         out["stage"] = "done"
         return out
     except Exception as ex:  # noqa: BLE001

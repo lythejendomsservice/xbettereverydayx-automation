@@ -567,3 +567,79 @@ def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", se
                style=lay["style"], font_size=lay["font_size"], lines=lay["lines"],
                size_mb=round(os.path.getsize(video) / 1e6, 2))
     return out
+
+
+# ---------------------------------------------------------------- Shorts (Simon 5/12-2026: all three posts on YouTube)
+
+SLIDE_SECONDS = (3.0, 4.6, 3.6)  # hook, message (longest to read), action
+SLIDE_FADE = 0.35                # s cross-fade between two slides
+
+
+def sound_for_short(day, slot):
+    """A sound for the 07/13 Shorts that differs from the day's Reel sound (and from each other)."""
+    shift = {"early": 2, "midday": 3}.get(slot, 0)
+    return SOUND_STYLES[(SOUND_STYLES.index(sound_for_day(day)) + shift) % len(SOUND_STYLES)]
+
+
+def _slide_canvas(path, bg, theme):
+    """One carousel slide (4:5) centred on a 9:16 canvas in the slide's own background colour. The "01 / 03" and
+    "SWIPE" line is painted over with the slide background: a video does not swipe."""
+    img = Image.open(path).convert("RGB")
+    if img.size == (W, H):  # noqa: F821 (renderer size)
+        clean = _background(theme)  # noqa: F821 (renderer)
+        img.paste(clean.crop((0, 70, W, 150)), (0, 70))  # noqa: F821
+    img = img.resize((REEL_W, round(img.height * REEL_W / img.width)), Image.LANCZOS)
+    canvas = Image.new("RGB", (REEL_W, REEL_H), bg)
+    canvas.paste(img, (0, max(0, (REEL_H - img.height) // 2)))
+    return np.asarray(canvas, dtype=np.float32)
+
+
+def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None, sound=None):
+    """The carousel as a 9:16 slideshow (H.264 + AAC) with original sound - for YouTube Shorts."""
+    out = {"ok": False, "errors": []}
+    theme = THEMES.get(theme_name)  # noqa: F821
+    if theme is None or not image_paths:
+        out["errors"] = [f"unknown theme {theme_name!r}" if theme is None else "no slides"]
+        return out
+    os.makedirs(out_dir, exist_ok=True)
+    secs = [SLIDE_SECONDS[min(i, len(SLIDE_SECONDS) - 1)] for i in range(len(image_paths))]
+    slides = [_slide_canvas(p, tuple(theme["bg"]), theme) for p in image_paths]
+    blank = np.empty_like(slides[0])
+    blank[:] = theme["bg"]
+    total = sum(secs)
+    bounds = np.cumsum([0.0] + secs)
+    seed = seed if seed is not None else int(hashlib.sha256("|".join(image_paths).encode()).hexdigest()[:8], 16)
+    wav = os.path.join(out_dir, "sound.wav")
+    sound = sound if sound in SOUND_STYLES else SOUND_STYLES[seed % len(SOUND_STYLES)]
+    write_wav(wav, make_sound(total, seed, style=sound, accent=bounds[-2]))
+    video = os.path.join(out_dir, "short.mp4")
+    n_frames = int(round(total * REEL_FPS))
+    cmd = [ffmpeg_exe(), "-y", "-loglevel", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{REEL_W}x{REEL_H}", "-r", str(REEL_FPS), "-i", "-",
+           "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-profile:v", "high", "-level", "4.1", "-g", str(REEL_FPS * 2),
+           "-c:a", "aac", "-b:a", "128k", "-ar", str(SR), "-ac", "2", "-shortest", "-movflags", "+faststart", video]
+    still = [s.astype(np.uint8) for s in slides]
+    err_path = os.path.join(out_dir, "ffmpeg.log")
+    with open(err_path, "wb") as err:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=err)
+        try:
+            for i in range(n_frames):
+                t = i / REEL_FPS
+                k = min(int(np.searchsorted(bounds, t, side="right")) - 1, len(slides) - 1)
+                # dip to the background between slides (a cross-fade would show two texts on top of each other)
+                d_out = (bounds[k + 1] - t) / SLIDE_FADE if k + 1 < len(slides) else 9.0
+                d_in = (t - bounds[k]) / SLIDE_FADE if k > 0 else 9.0
+                a = _ease(min(1.0, d_out, d_in))
+                f = still[k] if a >= 1 else (blank + (slides[k] - blank) * a + 0.5).astype(np.uint8)
+                p.stdin.write(f.tobytes())
+        finally:
+            p.stdin.close()
+            rc = p.wait()
+    if rc:
+        out["errors"] = ["ffmpeg failed: " + open(err_path, errors="replace").read()[-300:]]
+        return out
+    errs, seconds = qc_reel(video, n_frames / REEL_FPS)
+    out.update(ok=not errs, errors=errs, video=video, duration=seconds, frames=n_frames, seed=seed, sound=sound,
+               size_mb=round(os.path.getsize(video) / 1e6, 2))
+    return out
