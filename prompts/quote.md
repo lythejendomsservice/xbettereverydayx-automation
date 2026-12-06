@@ -17,10 +17,10 @@ loading lines - never call a function without them (the sandbox is shared with o
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
+XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+             "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -86,6 +86,8 @@ The very last caption line is ONE short call to action that ends with exactly "L
 it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop waiting? Link in bio." On a
 product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
 it into the Linktree or product link on Facebook and YouTube and leaves it out where links do not work.)
+Never mention discounts, codes or "comment X" yourself - until Dec 31 the code adds the one discount line where
+it belongs.
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 
@@ -106,10 +108,10 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
+XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+             "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -138,10 +140,10 @@ Read r:
   "xBetterEverydayx <slot>: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
+XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+             "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -166,10 +168,10 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "acc8e97e7aa81f29c5bea105cfbf2573bbf740e3"
+XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
-             "scripts/xbe_pipeline.py": "a6e2bab4caf5614259aeaa40d985854f5068b6a0f28d3306642b7b73a7057962"}
+             "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
