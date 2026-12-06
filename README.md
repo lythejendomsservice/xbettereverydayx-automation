@@ -98,3 +98,11 @@ python scripts/test_pipeline.py               # pipeline with fake Instagram/Fac
 The GitHub workflow `render_check.yml` runs both on every change. It never publishes.
 
 `legacy/` holds the old GitHub Actions poster (it never managed to post), its test images and logo copy, for reference.
+
+## Discount until New Year (Simon 5-6/12-2026)
+
+NOZERO50 gives 50 % on Etsy (coupon until 31/12) and Gumroad (7 products; removed 1/1). Until 31/12 the code adds
+"Comment PROOF and we'll DM you 50% off everything until Dec 31." to the Instagram and Facebook text of the 13:00
+and 20:00 posts, the product pins link to Etsy with the coupon built in, and the 20:40 comment routine
+(`scripts/xbe_community.py`) sends the code once per person by Meta private reply to genuine PROOF comments.
+

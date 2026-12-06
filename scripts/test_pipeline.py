@@ -546,7 +546,8 @@ r = ns["publish"](EARLY, "early")
 pins = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
 check("early 29/11: quote pin + product pin 1 (Discipline Reset) on the products board",
       r["pinterest"] == "ok q1" and r["product_pin"] == "ok pp1 pin_rs_1.jpg" and len(pins) == 2
-      and pins[1][1]["board_id"] == "1040964970061175774" and pins[1][1]["link"] == ns["ETSY"]["discipline reset"]
+      and pins[1][1]["board_id"] == "1040964970061175774"
+      and pins[1][1]["link"] == ns["ETSY"]["discipline reset"] + "?coupon=NOZERO50"
       and "AI" not in pins[1][1]["description"], r)
 ns, calls, _ = load({k: list(v) for k, v in s_pin.items()}, now=dt.datetime(2026, 11, 30, 7, 5, tzinfo=CPH_WINTER))
 r = ns["publish"](EARLY, "early")
@@ -754,6 +755,8 @@ check("prompts: the pipeline is loaded fresh in every cell (no 'already loaded' 
 cns = {"__name__": "xbe_community_test"}
 exec(open(os.path.join(ROOT, "scripts", "xbe_community.py")).read(), cns)
 cns["STATE_DIRS"] = [tempfile.mkdtemp(prefix="xbe_comm_")]
+check("community: the promo is switched on (tested 6/12, both shops have the code)", cns["PROMO"]["active"] is True)
+cns["PROMO"]["active"] = False
 NOW_C = dt.datetime(2026, 12, 6, 19, 40, tzinfo=dt.timezone.utc)
 CF = {
     "INSTAGRAM_GET_IG_USER_MEDIA": {"data": [{"id": "m1", "caption": "Hook", "timestamp": "2026-12-06T12:00:00+0000",
@@ -813,6 +816,22 @@ com_md = open(os.path.join(ROOT, "prompts", "community.md")).read()
 check("community.md: pins xbe_community.py in both cells, act() once, never calls platform tools directly",
       com_md.count('"scripts/xbe_community.py"') == 2 and com_md.count("HASH MISMATCH") == 2 and "act(PLAN)" in com_md
       and "ONCE" in com_md and "@@" not in com_md)
+
+# ---------------------------------------------------------------- discount line in the IG/FB text (6/12-2026)
+wp, D = ns["with_promo"], dt.date(2026, 12, 6)
+cap_h = "Hook\n\nQuestion?\nSerious about change? Link in bio.\n\n#xbettereverydayx #discipline"
+pw = wp(cap_h, "midday", D)
+check("promo: one line before the hashtags on the 13:00 and 20:00 posts, never twice",
+      pw.split("\n")[4] == ns["PROMO_LINE"] and pw.count(ns["PROMO_LINE"]) == 1 and wp(pw, "evening", D) == pw
+      and pw.endswith("#discipline"), pw)
+check("promo: not on the 07:00 post, gone after Dec 31", wp(cap_h, "early", D) == cap_h
+      and wp(cap_h, "midday", dt.date(2027, 1, 1)) == cap_h)
+check("promo: coupon on Etsy links only, until Dec 31",
+      ns["coupon_link"]("https://www.etsy.com/listing/1", D) == "https://www.etsy.com/listing/1?coupon=NOZERO50"
+      and ns["coupon_link"]("https://x.gumroad.com/l/a", D) == "https://x.gumroad.com/l/a"
+      and ns["coupon_link"]("https://www.etsy.com/listing/1", dt.date(2027, 1, 1)) == "https://www.etsy.com/listing/1")
+check("promo: YouTube/TikTok text (social_text, fb_caption without promo) never carries the line",
+      ns["PROMO_LINE"] not in ns["social_text"](cap_h) and ns["PROMO_LINE"] not in ns["fb_caption"]("evening", cap_h))
 
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

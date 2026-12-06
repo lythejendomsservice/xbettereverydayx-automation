@@ -152,6 +152,34 @@ STORE_URL = "https://xbettereverydayx.gumroad.com"  # the bio link should be the
 # Simon set up Linktree 5/12-2026 (Etsy, Gumroad, Amazon): the bio link on every profile. A general call to action
 # ("Serious about change? Link in bio.") ends every caption; Facebook and YouTube get this link instead.
 LINKTREE_URL = "https://linktr.ee/xBetterEverydayx"
+# Simon 5-6/12-2026: 50 % until New Year - "comment a word, get the code by DM" (scripts/xbe_community.py sends
+# it). The code adds this one line to the Instagram and Facebook text of the 13:00 and 20:00 posts (DM works there;
+# YouTube, TikTok and Pinterest never get it), and the product pins link to Etsy with the coupon built in.
+PROMO_LINE = "Comment PROOF and we'll DM you 50% off everything until Dec 31."
+PROMO_UNTIL = _dt.date(2026, 12, 31)
+PROMO_SLOTS = ("midday", "evening")
+PROMO_COUPON = "NOZERO50"
+
+
+def promo_on(slot, day=None):
+    return slot in PROMO_SLOTS and (day or now_cph().date()) <= PROMO_UNTIL
+
+
+def with_promo(text, slot, day=None):
+    """The promo line on its own line before the hashtags (or at the end) - once, and only while it runs."""
+    if not promo_on(slot, day) or PROMO_LINE in (text or ""):
+        return text
+    lines = (text or "").split("\n")
+    i = next((k for k, ln in enumerate(lines) if ln.strip().startswith("#")), len(lines))
+    while i > 0 and not lines[i - 1].strip():
+        i -= 1
+    return "\n".join(lines[:i] + [PROMO_LINE] + lines[i:])
+
+
+def coupon_link(url, day=None):
+    if (day or now_cph().date()) > PROMO_UNTIL or "etsy.com" not in url:
+        return url
+    return url + ("&" if "?" in url else "?") + "coupon=" + PROMO_COUPON
 REPO_RAW = "https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/"
 ASSET_DIR = "/tmp/xbe_assets"
 ASSET_FILES = ["brand/x_mark.png", "brand/wordmark.png", "fonts/Montserrat-ExtraBold.ttf",
@@ -497,7 +525,7 @@ def _fb_just_posted():
 
 
 def _publish_facebook(slot, caption, up):
-    message = fb_caption(slot, caption)
+    message = with_promo(fb_caption(slot, caption), slot)
 
     def attempt():
         if SLOTS[slot]["media_type"] == "CAROUSEL_ALBUM":
@@ -601,7 +629,7 @@ def _product_pin(commit):
     data = requests.get(REPO_RAW + commit + "/assets/pins/" + fname, timeout=60).content
     if hashlib.sha256(data).hexdigest() != sha:
         raise RuntimeError(f"{fname}: hash mismatch - not pinned")
-    return _create_pin(board, data, title, desc, ETSY[product], title) + f" {fname}"
+    return _create_pin(board, data, title, desc, coupon_link(ETSY[product]), title) + f" {fname}"
 
 
 # ---------------------------------------------------------------- Reels (the evening slot)
@@ -691,7 +719,7 @@ def _reel_publish(st):
 
 
 def _publish_facebook_video(st):
-    message = fb_caption(st["slot"], st["caption"])
+    message = with_promo(fb_caption(st["slot"], st["caption"]), st["slot"])
     try:
         r = _call("FACEBOOK_CREATE_VIDEO_POST", {
             "page_id": FB_PAGE_ID, "description": message, "published": True,
@@ -977,7 +1005,7 @@ def publish(content, slot, dry_run=False):
             return out
         caption = full_caption(content)  # noqa: F821
         out["slides"] = [s.get("lines") for s in res["slides"]]
-        ig_text = _instagram_caption(caption, out)
+        ig_text = with_promo(_instagram_caption(caption, out), slot)
         if ig_text != caption:
             out["caption_instagram"] = ig_text
         if SLOTS[slot].get("reel"):
