@@ -79,6 +79,11 @@ print(json.dumps(r, indent=1))
 CONTENT format: {"type":"{{SLOT}}","slides":[{"text":"..."}...],"caption":"...","hashtags":[...]}
 (optional per slide "style":"sans"|"serif"; optional "theme":"light" at most once a week -
 black is the primary identity.) Instagram gets the caption + a blank line + the hashtags.
+Optional "end_slide" (07:00 and 13:00 posts only, never the evening Reel): a product slide the code adds after
+your slides. Pick the one that fits today's topic and leave it out when none does (e.g. relationships):
+"discipline" (procrastination, excuses, starting) · "habits" (consistency, routines, streaks) · "zero" (showing
+up, momentum, bad days, promises) · "goals" (time, planning, ambition, priorities) · "bundle" (new year, fresh
+start, standards). Example: {"type":"...","slides":[...],"caption":"...","hashtags":[...],"end_slide":"habits"}
 {{FB_NOTE}}
 
 Read r:

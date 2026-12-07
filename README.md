@@ -106,3 +106,11 @@ NOZERO50 gives 50 % on Etsy (coupon until 31/12) and Gumroad (7 products; remove
 and 20:00 posts, the product pins link to Etsy with the coupon built in, and the 20:40 comment routine
 (`scripts/xbe_community.py`) sends the code once per person by Meta private reply to genuine PROOF comments.
 
+## Product end slide (Simon approved 7/12-2026)
+
+The 07:00 quote and the 13:00 carousel can end with a product slide (`scripts/xbe_endslide.py`, five fixed
+templates: discipline, habits, zero, goals, bundle). The writer only picks the key; the code fetches the product's
+pin at the pinned commit (hash-checked) and draws the slide in the brand rules. Instagram and Facebook get the
+version with "COMMENT PROOF · 50% OFF UNTIL DEC 31" (LINK IN BIO after the promo), the YouTube Short the plain one.
+The evening Reel never gets one.
+

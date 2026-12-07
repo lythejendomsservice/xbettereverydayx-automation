@@ -435,7 +435,7 @@ def _just_published():
 
 
 def _publish_instagram(slot, caption, up, alt_text):
-    if SLOTS[slot]["media_type"] == "CAROUSEL_ALBUM":
+    if len(up) > 1:  # the carousel - or the 07 quote with its product end slide
         created = _call("INSTAGRAM_CREATE_CAROUSEL_CONTAINER", {
             "ig_user_id": IG_USER_ID, "caption": caption,
             "child_image_files": [{"name": u["name"], "mimetype": "image/jpeg", "s3key": u["s3key"]} for u in up],
@@ -528,7 +528,7 @@ def _publish_facebook(slot, caption, up):
     message = with_promo(fb_caption(slot, caption), slot)
 
     def attempt():
-        if SLOTS[slot]["media_type"] == "CAROUSEL_ALBUM":
+        if len(up) > 1:
             return _call("FACEBOOK_CREATE_MULTI_PHOTO_POST", {
                 "page_id": FB_PAGE_ID, "message": message, "photo_urls": [u["url"] for u in up],
             }, FB_ACCOUNT)
@@ -903,6 +903,35 @@ def finish(slot):
         return out
 
 
+# ---------------------------------------------------------------- product end slide (Simon 7/12-2026: approved)
+END_SLIDE_SLOTS = ("early", "midday")  # the Reel gets none - it protects watch time
+
+
+def _end_slides(key, slot):
+    """The product end slide twice: with the discount line (Instagram, Facebook) and plain (YouTube Short).
+    The product picture is the product's own pin, fetched at the pinned commit and checked against its hash."""
+    if slot not in END_SLIDE_SLOTS:
+        raise ValueError(f"no end slide on the {slot} post")
+    if key not in END_SLIDES:  # noqa: F821 (xbe_endslide.py)
+        raise ValueError(f"unknown end slide {key!r} - use one of {sorted(END_SLIDES)}")  # noqa: F821
+    fname = END_SLIDES[key]["pin"]  # noqa: F821
+    pin = next(p for p in PRODUCT_PINS if p[0] == fname)
+    data = requests.get(REPO_RAW + globals().get("XBE_COMMIT", "main") + "/assets/pins/" + fname, timeout=60).content
+    if hashlib.sha256(data).hexdigest() != pin[1]:
+        raise RuntimeError(f"{fname}: hash mismatch")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    pin_path = os.path.join(OUT_DIR, "end_pin.jpg")
+    with open(pin_path, "wb") as f:
+        f.write(data)
+    paths = []
+    for promo, name in ((now_cph().date() <= PROMO_UNTIL, "end_promo.jpg"), (False, "end_plain.jpg")):
+        r = render_end_slide(key, pin_path, os.path.join(OUT_DIR, name), promo=promo)  # noqa: F821
+        if not r["ok"]:
+            raise RuntimeError("; ".join(r["errors"]))
+        paths.append(r["path"])
+    return paths[0], paths[1]
+
+
 # ---------------------------------------------------------------- YouTube Shorts for 07 and 13
 
 def _short_key(slot, dry_run=False):
@@ -1011,13 +1040,24 @@ def publish(content, slot, dry_run=False):
         if SLOTS[slot].get("reel"):
             return _publish_reel(content, slot, caption, out, dry_run, t0, ig_text)
 
+        files, short_files = list(res["files"]), list(res["files"])
+        if content.get("end_slide"):
+            out["stage"] = "end_slide"
+            try:
+                promo_file, plain_file = _end_slides(content["end_slide"], slot)
+                files.append(promo_file)
+                short_files.append(plain_file)  # YouTube: no "comment PROOF" - no DM there
+                out["end_slide"] = content["end_slide"]
+            except Exception as ex:  # noqa: BLE001 - the post goes out without it
+                out["warnings"].append(f"end slide left out: {ex}")
+
         out["stage"] = "upload"
-        up = [upload(p) for p in res["files"]]
+        up = [upload(p) for p in files]
         out["images"] = [u["url"] for u in up]  # direct links (valid ~1 h) - for checking the slides
         if dry_run:
             out.update(ok=True, stage="dry_run_done", caption=caption, facebook_caption=fb_caption(slot, caption))
             if slot in SHORT_SLOTS:
-                out["short"] = _save_short(slot, content, caption, res["files"], dry_run=True)
+                out["short"] = _save_short(slot, content, caption, short_files, dry_run=True)
             return out
 
         out["stage"] = "instagram"
@@ -1032,7 +1072,8 @@ def publish(content, slot, dry_run=False):
                   IG_ACCOUNT)
         out["permalink"] = v.get("permalink")
         children = len(_items(v.get("children")))
-        if v.get("media_type") != SLOTS[slot]["media_type"] or (SLOTS[slot]["images"] == 3 and children != 3):
+        want_type = "CAROUSEL_ALBUM" if len(up) > 1 else "IMAGE"
+        if v.get("media_type") != want_type or (len(up) > 1 and children != len(up)):
             out["warnings"].append(f"verify: media_type={v.get('media_type')}, children={children}")
 
         out["stage"] = "facebook"
@@ -1054,7 +1095,7 @@ def publish(content, slot, dry_run=False):
                     out["product_pin"] = f"FAILED: {ex}"
         if slot in SHORT_SLOTS:
             try:
-                out["short"] = _save_short(slot, content, caption, res["files"])
+                out["short"] = _save_short(slot, content, caption, short_files)
             except Exception as ex:  # noqa: BLE001
                 out["short"] = f"FAILED: {ex}"
         out["stage"] = "done"

@@ -17,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PINNED = {"H_RENDERER": "prompts/renderer_inline.py", "H_REEL": "scripts/xbe_reel.py",
+          "H_ENDSLIDE": "scripts/xbe_endslide.py",
           "H_PIPELINE": "scripts/xbe_pipeline.py", "H_REPORT": "scripts/xbe_report.py",
           "H_COMMUNITY": "scripts/xbe_community.py"}
 

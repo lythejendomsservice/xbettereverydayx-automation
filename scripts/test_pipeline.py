@@ -72,6 +72,7 @@ def load(script=None, now=None, fake_reel=False):
     ns = {"__name__": "xbe_test"}
     exec(open(os.path.join(ROOT, "prompts", "renderer_inline.py")).read(), ns)
     exec(open(os.path.join(ROOT, "scripts", "xbe_reel.py")).read(), ns)
+    exec(open(os.path.join(ROOT, "scripts", "xbe_endslide.py")).read(), ns)
     exec(open(os.path.join(ROOT, "scripts", "xbe_pipeline.py")).read(), ns)
     ns.update(run_composio_tool=run_composio_tool, upload_local_file=upload_local_file, requests=fake_requests)
     clock = {"t": 0.0}
@@ -846,6 +847,47 @@ check("promo: YouTube/TikTok text (social_text, fb_caption without promo) never 
 check("community: Instagram's own replies come without a username - they count as ours",
       cns["_ig_is_ours"]({"id": "1", "text": "Check your DMs"}) and cns["_ig_is_ours"]({"username": "xbettereverydayx"})
       and not cns["_ig_is_ours"]({"username": "anna"}))
+
+# ---------------------------------------------------------------- product end slide (7/12-2026)
+s_es = dict(OK_SCRIPT, INSTAGRAM_GET_IG_MEDIA=[{"id": "m1", "media_type": "CAROUSEL_ALBUM", "permalink": "p",
+                                                "children": {"data": [{"id": x} for x in "abcd"]}}])
+ns, calls, ups = load({k: list(v) for k, v in s_es.items()}, now=dt.datetime(2026, 12, 8, 13, 5, tzinfo=CPH_WINTER),
+                      fake_reel=True)
+seen_es = {}
+ns["render_slideshow"] = lambda paths, *a, **k: (seen_es.update(paths=list(paths)) or fake_slideshow(paths, *a, **k))
+r = ns["publish"](dict(MORNING, end_slide="habits"), "midday")
+car = next(c for c in calls if c[0] == "INSTAGRAM_CREATE_CAROUSEL_CONTAINER")
+fbm = next(c for c in calls if c[0] == "FACEBOOK_CREATE_MULTI_PHOTO_POST")
+check("end slide: the carousel gets a 4th slide on Instagram and Facebook, verify expects 4",
+      r["ok"] and r.get("end_slide") == "habits" and len(car[1]["child_image_files"]) == 4
+      and len(fbm[1]["photo_urls"]) == 4 and not any(w.startswith("verify") for w in r["warnings"]), r)
+ns["short"]("midday")
+check("end slide: the YouTube slideshow gets the plain version (no 'comment PROOF')",
+      len(seen_es.get("paths", [])) == 4 and seen_es["paths"][-1].endswith(".jpg"), seen_es)
+s_e2 = dict(s, INSTAGRAM_CREATE_CAROUSEL_CONTAINER=[{"id": "c9"}],
+            INSTAGRAM_GET_IG_MEDIA=[{"id": "m3", "media_type": "CAROUSEL_ALBUM", "permalink": "p",
+                                     "children": {"data": [{"id": "a"}, {"id": "b"}]}}],
+            FACEBOOK_CREATE_MULTI_PHOTO_POST=[{"post_id": "fb9"}])
+ns, calls, _ = load({k: list(v) for k, v in s_e2.items()}, now=at(7, 5), fake_reel=True)
+r = ns["publish"](dict(EARLY, end_slide="discipline"), "early")
+names = [c[0] for c in calls]
+check("end slide: the 07 quote becomes a 2-image carousel (quote + product), no single-image post",
+      r["ok"] and "INSTAGRAM_CREATE_CAROUSEL_CONTAINER" in names and "INSTAGRAM_POST_IG_USER_MEDIA" not in names
+      and "FACEBOOK_CREATE_MULTI_PHOTO_POST" in names and not any(w.startswith("verify") for w in r["warnings"]), r)
+ns, calls, _ = load({k: list(v) for k, v in s.items()}, now=at(7, 5), fake_reel=True)
+r = ns["publish"](dict(EARLY, end_slide="nonsense"), "early")
+check("end slide: an unknown product is left out with a warning - the post still goes out as one image",
+      r["ok"] and any(w.startswith("end slide left out") for w in r["warnings"])
+      and "INSTAGRAM_POST_IG_USER_MEDIA" in [c[0] for c in calls], r)
+check("end slide: never on the evening Reel", "evening" not in ns["END_SLIDE_SLOTS"])
+if shutil.which("ffmpeg"):
+    ns_r, _, _ = load()
+    d_es = tempfile.mkdtemp(prefix="xbe_es_")
+    rr = ns_r["render_end_slide"]("bundle", os.path.join(ROOT, "assets", "pins", "pin_bd_1.jpg"), os.path.join(d_es, "e.jpg"))
+    from PIL import Image as _I  # noqa: E402
+    check("end slide render: 1080x1350 JPEG for every template", rr["ok"] and _I.open(rr["path"]).size == (1080, 1350)
+          and all(ns_r["render_end_slide"](k, os.path.join(ROOT, "assets", "pins", v["pin"]),
+                                           os.path.join(d_es, k + ".jpg"))["ok"] for k, v in ns_r["END_SLIDES"].items()))
 
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)

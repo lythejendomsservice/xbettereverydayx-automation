@@ -2,6 +2,7 @@ import hashlib, json, urllib.request
 XBE_COMMIT = "{{COMMIT}}"
 XBE_FILES = {"prompts/renderer_inline.py": "{{H_RENDERER}}",
              "scripts/xbe_reel.py": "{{H_REEL}}",
+             "scripts/xbe_endslide.py": "{{H_ENDSLIDE}}",
              "scripts/xbe_pipeline.py": "{{H_PIPELINE}}"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
