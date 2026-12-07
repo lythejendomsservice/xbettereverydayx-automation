@@ -12,8 +12,8 @@ written, including its loading lines (the sandbox is shared with other jobs).
 ## 1. Collect (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
-_p, _h = "scripts/xbe_community.py", "2b158f17023f8e126771df3acafe6e89fd1439076f8e2a374db0ae708164257e"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
+_p, _h = "scripts/xbe_community.py", "9f50a95a052a94e987434291a161064a4ec2c407a531c3fe083e72ef8333156f"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
     raise SystemExit("HASH MISMATCH: " + _p + " - stop, post nothing")
@@ -45,8 +45,8 @@ publicly with something short like "Check your DMs - the code is on its way." Ne
 public reply.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
-_p, _h = "scripts/xbe_community.py", "2b158f17023f8e126771df3acafe6e89fd1439076f8e2a374db0ae708164257e"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
+_p, _h = "scripts/xbe_community.py", "9f50a95a052a94e987434291a161064a4ec2c407a531c3fe083e72ef8333156f"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
     raise SystemExit("HASH MISMATCH: " + _p + " - stop, post nothing")

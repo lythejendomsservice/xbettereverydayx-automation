@@ -17,7 +17,7 @@ loading lines - never call a function without them (the sandbox is shared with o
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
@@ -108,7 +108,7 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
@@ -140,7 +140,7 @@ Read r:
   "xBetterEverydayx <slot>: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
@@ -168,7 +168,7 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "71d48d7e5a207efdad672d6d8636e31861106175"
+XBE_COMMIT = "5eab7f78cd7f350c0c8aa96758911b8788d1f45c"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "61bf5d61eeb07e4cdacbb9242724b2d02a20c3c977d8acdd32b2260992a70864",
              "scripts/xbe_pipeline.py": "376707c84cb28cd9855a421d255f68bb34215077167896f73e41cbf7192a5ea4"}
