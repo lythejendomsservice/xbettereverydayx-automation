@@ -106,6 +106,20 @@ def save_log(log):
 
 # ---------------------------------------------------------------- collect (reads only)
 
+def _ig_is_ours(r):
+    """Instagram leaves out the username on the account's own replies (seen 7/12-2026) - no name counts as ours."""
+    name = (r.get("username") or (r.get("from") or {}).get("username") or "").lower()
+    return name in ("", IG_NAME) or (r.get("from") or {}).get("id") == IG_USER
+
+
+def _ig_we_replied(c):
+    replies = _list(c.get("replies"))
+    if not replies:  # the nested field is often empty - ask for the replies directly
+        replies = _list(_rc("INSTAGRAM_GET_IG_COMMENT_REPLIES", {"ig_comment_id": c["id"],
+                                                               "fields": "id,text,username,from"}, IG))
+    return any(_ig_is_ours(r) for r in replies)
+
+
 def _instagram(since):
     media = _list(_rc("INSTAGRAM_GET_IG_USER_MEDIA", {"ig_user_id": "me", "limit": 12,
                                                       "fields": "id,caption,timestamp,permalink"}, IG))
@@ -120,8 +134,7 @@ def _instagram(since):
             name = c.get("username") or (c.get("from") or {}).get("username") or ""
             if c.get("parent_id") or name.lower() == IG_NAME:
                 continue
-            ours = any(((r.get("username") or (r.get("from") or {}).get("username") or "").lower() == IG_NAME)
-                       for r in _list(c.get("replies")))
+            ours = _ig_we_replied(c)
             out.append({"platform": "instagram", "comment_id": c["id"], "author": name,
                         "user_id": (c.get("from") or {}).get("id") or c.get("username"), "text": c.get("text"),
                         "time": c.get("timestamp"), "we_replied": ours, "post": m.get("permalink"),

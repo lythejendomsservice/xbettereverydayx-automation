@@ -775,6 +775,7 @@ CF = {
     "YOUTUBE_LIST_COMMENT_THREADS2": {"items": [{"snippet": {"topLevelComment": {"id": "y1", "snippet": {
         "authorDisplayName": "Dee", "authorChannelId": {"value": "UCx"}, "textDisplay": "proof",
         "publishedAt": "2026-12-06T15:00:00Z"}}}}]},
+    "INSTAGRAM_GET_IG_COMMENT_REPLIES": {"data": []},
     "INSTAGRAM_POST_IG_COMMENT_REPLIES": {"id": "r1"}, "FACEBOOK_CREATE_COMMENT": {"id": "r2"},
     "YOUTUBE_CREATE_COMMENT_REPLY": {"id": "r3"},
 }
@@ -841,6 +842,10 @@ check("promo: coupon on Etsy links only, until Dec 31",
       and ns["coupon_link"]("https://www.etsy.com/listing/1", dt.date(2027, 1, 1)) == "https://www.etsy.com/listing/1")
 check("promo: YouTube/TikTok text (social_text, fb_caption without promo) never carries the line",
       ns["PROMO_LINE"] not in ns["social_text"](cap_h) and ns["PROMO_LINE"] not in ns["fb_caption"]("evening", cap_h))
+
+check("community: Instagram's own replies come without a username - they count as ours",
+      cns["_ig_is_ours"]({"id": "1", "text": "Check your DMs"}) and cns["_ig_is_ours"]({"username": "xbettereverydayx"})
+      and not cns["_ig_is_ours"]({"username": "anna"}))
 
 print("\nall passed" if not FAILED else f"\n{len(FAILED)} FAILED: {FAILED}")
 sys.exit(1 if FAILED else 0)
