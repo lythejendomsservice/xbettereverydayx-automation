@@ -664,6 +664,9 @@ if shutil.which("ffmpeg"):
     sr = ns["render_slideshow"](res["files"], "dark", os.path.join(out_dir, "short"), sound="calm")
     check("shorts render: carousel slideshow H.264 + AAC 1080x1920, 11.2 s", res["ok"] and sr["ok"]
           and abs(sr["duration"] - 11.2) < 0.1, sr)
+    sr4 = ns["render_slideshow"](res["files"] + [res["files"][0]], "dark", os.path.join(out_dir, "short4"), sound="march")
+    check("shorts render: 4 slides (carousel + end slide) fit the sound, <= 12.6 s", sr4["ok"]
+          and sr4["duration"] <= 12.7, sr4)
 
 # ---------------------------------------------------------------- weekly report collector (5/12-2026)
 NOW_R = dt.datetime(2026, 12, 6, 9, 17, tzinfo=dt.timezone.utc)

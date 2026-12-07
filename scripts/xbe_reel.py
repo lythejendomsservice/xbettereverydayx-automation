@@ -573,6 +573,7 @@ def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", se
 
 SLIDE_SECONDS = (3.0, 4.6, 3.6)  # hook, message (longest to read), action
 SLIDE_FADE = 0.35                # s cross-fade between two slides
+SLIDESHOW_MAX = 12.6             # s - e.g. carousel + product end slide
 
 
 def sound_for_short(day, slot):
@@ -603,6 +604,8 @@ def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", s
         return out
     os.makedirs(out_dir, exist_ok=True)
     secs = [SLIDE_SECONDS[min(i, len(SLIDE_SECONDS) - 1)] for i in range(len(image_paths))]
+    if sum(secs) > SLIDESHOW_MAX:  # the sound is made for Reel lengths (<= ~13 s): squeeze longer slideshows
+        secs = [round(s * SLIDESHOW_MAX / sum(secs), 2) for s in secs]
     slides = [_slide_canvas(p, tuple(theme["bg"]), theme) for p in image_paths]
     bg16 = np.asarray(theme["bg"], np.uint16)
     total = sum(secs)
