@@ -151,7 +151,7 @@ def _facebook(since):
 
 def _youtube(since):
     vids = []
-    d = _rc("YOUTUBE_LIST_CHANNEL_VIDEOS", {"mine": True, "maxResults": 25}, YT)
+    d = _rc("YOUTUBE_LIST_CHANNEL_VIDEOS", {"channelId": YT_CHANNEL, "maxResults": 25}, YT)  # "mine" can be refused
     for it in d.get("items") or []:
         sn = it.get("snippet") or {}
         if _ts(sn.get("publishedAt")) >= since - _dt.timedelta(days=4):  # Shorts keep getting comments for days
@@ -193,7 +193,13 @@ def collect(now=None):
     for c in comments:
         c["replied_before"] = c["we_replied"] or c["comment_id"] in log["replied"]
         c["keyword"] = c["platform"] in ("instagram", "facebook") and has_keyword(c.get("text"))
-        c["code_sent"] = c["comment_id"] in log["dm"] or f"{c['platform']}:{c['user_id']}" in log["dm_users"]
+    # The log may be gone (the workbench sandbox is not always the same one), so the platform itself is the record:
+    # every code DM goes with a public reply, so a keyword comment we already answered has had its code - and so
+    # has everyone else from the same person.
+    done_users = {f"{c['platform']}:{c['user_id']}" for c in comments if c["keyword"] and c["replied_before"]}
+    for c in comments:
+        key = f"{c['platform']}:{c['user_id']}"
+        c["code_sent"] = (c["comment_id"] in log["dm"] or key in log["dm_users"] or key in done_users)
     todo = [c for c in comments if not c["replied_before"] or (live and c["keyword"] and not c["code_sent"])]
     return {"comments": todo, "already_handled": len(comments) - len(todo),
             "promo": {"live": live, "word": PROMO["word"], "until": PROMO["until"]}, "errors": errors}
@@ -266,10 +272,12 @@ def act(plan, now=None):
             log["replied"][cid]["result"] = f"FAILED: {ex}"
             out["errors"].append(f"reply {c['platform']} {cid}: {ex}")
         save_log(log)
+    replied_now = {r["comment_id"] for r in out["replied"]}
     for cid in (plan or {}).get("dm") or []:
         c = by_id.get(cid)
         why = ("promo not live" if not data["promo"]["live"] else "unknown comment" if not c else
-               "no keyword" if not c["keyword"] else "code already sent" if c["code_sent"] else None)
+               "no keyword" if not c["keyword"] else "code already sent" if c["code_sent"] else
+               "no public reply with it (it is what marks the code as sent)" if cid not in replied_now else None)
         if why:
             out["skipped"].append({"comment_id": cid, "why": why})
             continue

@@ -18,6 +18,7 @@ IG = "instagram_stylet-manful"
 FB = "facebook_stoff-riksha"
 FB_PAGE = "1033703049835931"
 YT = "youtube_pelon-slite"
+YT_CHANNEL = "UCIESZZxbsjDJnseIhfswVaQ"
 MC = "metricool_mcp_slummy-offing"
 MC_BRAND = "8426615"
 PIN = "pinterest_fand-whiles"
@@ -130,11 +131,13 @@ def facebook(b):
 
 
 def youtube(b):
-    ch = (_list(_rc("YOUTUBE_LIST_CHANNELS", {"mine": True, "part": "statistics"}, YT)) or
-          _rc("YOUTUBE_LIST_CHANNELS", {"mine": True, "part": "statistics"}, YT).get("items") or [{}])[0]
+    try:
+        ch = (_rc("YOUTUBE_LIST_CHANNELS", {"mine": True, "part": "statistics"}, YT).get("items") or [{}])[0]
+    except RuntimeError:
+        ch = {}  # the channel lookup can be refused; the videos below still come back
     vids, token = [], None
     for _ in range(3):
-        args = {"mine": True, "maxResults": 50}
+        args = {"channelId": YT_CHANNEL, "maxResults": 50}  # "mine" can be refused
         if token:
             args["pageToken"] = token
         d = _rc("YOUTUBE_LIST_CHANNEL_VIDEOS", args, YT)

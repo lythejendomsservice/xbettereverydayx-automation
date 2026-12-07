@@ -802,13 +802,22 @@ r2 = cns["act"](plan, NOW_C)
 check("community: a second run never replies to the same comment again",
       r2["replied"] == [] and ccalls.count("INSTAGRAM_POST_IG_COMMENT_REPLIES") == 1, r2)
 cns["PROMO"]["active"] = True
-r3 = cns["act"]({"dm": ["c1", "f1", "y1"]}, NOW_C)
-check("community: promo live -> one private reply per keyword comment on IG and FB, none on YouTube",
-      len(r3["dms"]) == 2 and {d[0] for d in dms} == {"instagram", "facebook"}
-      and dms[0][2]["recipient"]["comment_id"] in ("c1", "f1") and "NOZERO50" in dms[0][2]["message"]["text"]
-      and any(s["comment_id"] == "y1" for s in r3["skipped"]), r3)
+r3 = cns["act"]({"replies": [{"platform": "facebook", "comment_id": "f1", "message": "Check your DMs - the code is on its way."}],
+                 "dm": ["c1", "f1", "y1"]}, NOW_C)
+check("community: promo live -> DM only with a public reply; a keyword comment answered earlier counts as handled",
+      [d["comment_id"] for d in r3["dms"]] == ["f1"] and len(dms) == 1 and dms[0][0] == "facebook"
+      and dms[0][2]["recipient"]["comment_id"] == "f1" and "NOZERO50" in dms[0][2]["message"]["text"], r3)
 r4 = cns["act"]({"dm": ["c1", "f1"]}, NOW_C)
-check("community: the code is never sent twice", r4["dms"] == [] and len(dms) == 2, r4)
+check("community: the code is never sent twice", r4["dms"] == [] and len(dms) == 1, r4)
+import shutil as _sh  # noqa: E402
+_sh.rmtree(cns["STATE_DIRS"][0])  # the log is gone (another sandbox): the public replies still stop a second DM
+CF["FACEBOOK_GET_COMMENTS"]["data"][0]["comments"] = {"data": [{"from": {"id": "1033703049835931"}}]}
+c5 = {c["comment_id"]: c for c in cns["collect"](NOW_C)["comments"]}
+r5 = cns["act"]({"replies": [{"platform": "facebook", "comment_id": "f1", "message": "Check your DMs - the code is on its way."}],
+                 "dm": ["f1"]}, NOW_C)
+check("community: without the log, a keyword comment we already answered never gets a second DM",
+      r5["dms"] == [] and len(dms) == 1 and ("f1" not in c5 or c5["f1"]["code_sent"]), (r5, c5.get("f1")))
+check("community: no DM without a public reply in the same run", cns["act"]({"dm": ["c9"]}, NOW_C)["dms"] == [])
 check("community: promo ends after its last day", not cns["promo_live"](dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc)))
 cns["PROMO"]["active"] = False
 
