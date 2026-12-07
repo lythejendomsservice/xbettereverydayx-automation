@@ -591,7 +591,7 @@ def _slide_canvas(path, bg, theme):
     img = img.resize((REEL_W, round(img.height * REEL_W / img.width)), Image.LANCZOS)
     canvas = Image.new("RGB", (REEL_W, REEL_H), bg)
     canvas.paste(img, (0, max(0, (REEL_H - img.height) // 2)))
-    return np.asarray(canvas, dtype=np.float32)
+    return np.asarray(canvas, dtype=np.uint8)  # uint8: four slides must fit a small sandbox
 
 
 def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None, sound=None):
@@ -604,8 +604,7 @@ def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", s
     os.makedirs(out_dir, exist_ok=True)
     secs = [SLIDE_SECONDS[min(i, len(SLIDE_SECONDS) - 1)] for i in range(len(image_paths))]
     slides = [_slide_canvas(p, tuple(theme["bg"]), theme) for p in image_paths]
-    blank = np.empty_like(slides[0])
-    blank[:] = theme["bg"]
+    bg16 = np.asarray(theme["bg"], np.uint16)
     total = sum(secs)
     bounds = np.cumsum([0.0] + secs)
     seed = seed if seed is not None else int(hashlib.sha256("|".join(image_paths).encode()).hexdigest()[:8], 16)
@@ -619,7 +618,6 @@ def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", s
            "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
            "-profile:v", "high", "-level", "4.1", "-g", str(REEL_FPS * 2),
            "-c:a", "aac", "-b:a", "128k", "-ar", str(SR), "-ac", "2", "-shortest", "-movflags", "+faststart", video]
-    still = [s.astype(np.uint8) for s in slides]
     err_path = os.path.join(out_dir, "ffmpeg.log")
     with open(err_path, "wb") as err:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=err)
@@ -631,7 +629,11 @@ def render_slideshow(image_paths, theme_name="dark", out_dir="/tmp/xbe_short", s
                 d_out = (bounds[k + 1] - t) / SLIDE_FADE if k + 1 < len(slides) else 9.0
                 d_in = (t - bounds[k]) / SLIDE_FADE if k > 0 else 9.0
                 a = _ease(min(1.0, d_out, d_in))
-                f = still[k] if a >= 1 else (blank + (slides[k] - blank) * a + 0.5).astype(np.uint8)
+                if a >= 1:
+                    f = slides[k]
+                else:  # integer blend towards the background, one frame at a time
+                    w = int(round(a * 256))
+                    f = ((slides[k].astype(np.uint16) * w + bg16 * (256 - w)) >> 8).astype(np.uint8)
                 p.stdin.write(f.tobytes())
         finally:
             p.stdin.close()
