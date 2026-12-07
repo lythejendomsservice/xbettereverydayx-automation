@@ -12,7 +12,7 @@ written, including its loading lines (the sandbox is shared with other jobs).
 ## 1. Collect (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "a1e42b7cb4aad971025b1b3c4ac19fab337735c8"
+XBE_COMMIT = "be121f8d6edcae33802fbb5b1bcd6806b6208996"
 _p, _h = "scripts/xbe_community.py", "d91c6a597c9bc427e2894a189b9ab7a3da7861fb9e3b10d37a9c47ce349a7c4c"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
@@ -45,7 +45,7 @@ publicly with something short like "Check your DMs - the code is on its way." Ne
 public reply.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "a1e42b7cb4aad971025b1b3c4ac19fab337735c8"
+XBE_COMMIT = "be121f8d6edcae33802fbb5b1bcd6806b6208996"
 _p, _h = "scripts/xbe_community.py", "d91c6a597c9bc427e2894a189b9ab7a3da7861fb9e3b10d37a9c47ce349a7c4c"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
