@@ -103,7 +103,7 @@ The GitHub workflow `render_check.yml` runs both on every change. It never publi
 
 NOZERO50 gives 50 % on Etsy (coupon until 31/12) and Gumroad (7 products; removed 1/1). Until 31/12 the code adds
 "Comment PROOF and we'll DM you 50% off everything until Dec 31." to the Instagram and Facebook text of the 13:00
-and 20:00 posts, the product pins link to Etsy with the coupon built in, and the 20:40 comment routine
+and 20:00 posts (not on product days: then the product line is the only sales line), the product pins link to Etsy with the coupon built in, and the 20:40 comment routine
 (`scripts/xbe_community.py`) sends the code once per person by Meta private reply to genuine PROOF comments.
 
 ## Product end slide (Simon approved 7/12-2026)

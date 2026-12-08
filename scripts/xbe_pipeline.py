@@ -166,8 +166,11 @@ def promo_on(slot, day=None):
 
 
 def with_promo(text, slot, day=None):
-    """The promo line on its own line before the hashtags (or at the end) - once, and only while it runs."""
+    """The promo line on its own line before the hashtags (or at the end) - once, and only while it runs. Not on a
+    product day: a caption that already names a product keeps its one sales line (Simon 8/12-2026)."""
     if not promo_on(slot, day) or PROMO_LINE in (text or ""):
+        return text
+    if any(name in (text or "").lower() for name in PRODUCTS):
         return text
     lines = (text or "").split("\n")
     i = next((k for k, ln in enumerate(lines) if ln.strip().startswith("#")), len(lines))

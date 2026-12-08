@@ -840,6 +840,9 @@ check("promo: one line before the hashtags on the 13:00 and 20:00 posts, never t
       and pw.endswith("#discipline"), pw)
 check("promo: not on the 07:00 post, gone after Dec 31", wp(cap_h, "early", D) == cap_h
       and wp(cap_h, "midday", dt.date(2027, 1, 1)) == cap_h)
+cap_p = "Hook\n\nQuestion?\nWant a plan? The 30-Day Discipline Reset gives you one hard thing a day. Link in bio.\n\n#xbe"
+check("promo: not on a product day - the product line stays the only sales line (also after fb_caption)",
+      wp(cap_p, "midday", D) == cap_p and ns["PROMO_LINE"] not in wp(ns["fb_caption"]("midday", cap_p), "midday", D))
 check("promo: coupon on Etsy links only, until Dec 31",
       ns["coupon_link"]("https://www.etsy.com/listing/1", D) == "https://www.etsy.com/listing/1?coupon=NOZERO50"
       and ns["coupon_link"]("https://x.gumroad.com/l/a", D) == "https://x.gumroad.com/l/a"
