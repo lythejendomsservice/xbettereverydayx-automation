@@ -12,8 +12,8 @@ written, including its loading lines (the sandbox is shared with other jobs).
 ## 1. Collect (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "5fa266775eeff19471038321bcc72c92c10a5d44"
-_p, _h = "scripts/xbe_community.py", "d91c6a597c9bc427e2894a189b9ab7a3da7861fb9e3b10d37a9c47ce349a7c4c"
+XBE_COMMIT = "545555e908a1d32b5e10a6b13b85364b6f756a92"
+_p, _h = "scripts/xbe_community.py", "2fd6c55e0b9e678c27a9db22666d199b6026fe8d54d5dc7dd6f3622aa121ed0c"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
     raise SystemExit("HASH MISMATCH: " + _p + " - stop, post nothing")
@@ -45,8 +45,8 @@ publicly with something short like "Check your DMs - the code is on its way." Ne
 public reply.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "5fa266775eeff19471038321bcc72c92c10a5d44"
-_p, _h = "scripts/xbe_community.py", "d91c6a597c9bc427e2894a189b9ab7a3da7861fb9e3b10d37a9c47ce349a7c4c"
+XBE_COMMIT = "545555e908a1d32b5e10a6b13b85364b6f756a92"
+_p, _h = "scripts/xbe_community.py", "2fd6c55e0b9e678c27a9db22666d199b6026fe8d54d5dc7dd6f3622aa121ed0c"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
     raise SystemExit("HASH MISMATCH: " + _p + " - stop, post nothing")
@@ -57,6 +57,12 @@ print(json.dumps(act(PLAN), indent=1, default=str))
 Run this cell ONCE. Never run it again in this run - the code has logged what it did.
 
 ## 4. Report
-If there are SENSITIVE comments, or "errors" in step 3 (not a YouTube quota limit): send ONE PushNotification
-in Danish, e.g. "xBetterEverydayx: 2 kommentarer kræver dit svar" with a one-line summary of each and the link.
-Otherwise send no notification. Never send emails.
+"shop" from step 1: Etsy mails of the last 24 hours in the xBE inbox (Simon 8/12-2026). Mention in the notification:
+- "billing" (payment failed, shop suspended): FIRST, e.g. "Etsy: betalingen fejlede / butikken er suspenderet -
+  betal på etsy.com/your/account/billing/".
+- "order": "Etsy-salg: N" with the subjects.
+- "message": "Køberbesked på Etsy - svar i Etsy-appen" (never answer buyers yourself).
+"shop" is null and "errors" has "shop inbox": mention it in one line.
+If there are SENSITIVE comments, anything in "shop", or "errors" in step 3 (not a YouTube quota limit): send ONE
+PushNotification in Danish, e.g. "xBetterEverydayx: 2 kommentarer kræver dit svar · Etsy-salg: 1" with a one-line
+summary of each and the link. Otherwise send no notification. Never send emails.
