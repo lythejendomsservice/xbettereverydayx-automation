@@ -105,6 +105,8 @@ NOZERO50 gives 50 % on Etsy (coupon until 31/12) and Gumroad (7 products; remove
 "Comment PROOF and we'll DM you 50% off everything until Dec 31." to the Instagram and Facebook text of the 13:00
 and 20:00 posts (not on product days: then the product line is the only sales line), the product pins link to Etsy with the coupon built in, and the 20:40 comment routine
 (`scripts/xbe_community.py`) sends the code once per person by Meta private reply to genuine PROOF comments.
+The same 20:40 routine reads the last day's Etsy mail in the xBE inbox (read only) and tells Simon about billing
+problems, new orders and buyer messages (Simon 8/12-2026, after the shop was suspended over an unread bill).
 
 ## Product end slide (Simon approved 7/12-2026)
 

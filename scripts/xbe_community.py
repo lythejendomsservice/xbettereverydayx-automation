@@ -5,11 +5,15 @@ Facebook only - YouTube and TikTok have no DM API).
 Loaded in the Composio workbench at a pinned commit (SHA-256 checked). The routine's model only CLASSIFIES and
 WRITES the replies; this code reads, posts each reply at most once and sends each code at most once:
 
-    collect()          -> {"comments": [...], "promo": {...}, "errors": [...]}   (reads only)
+    collect()          -> {"comments": [...], "promo": {...}, "shop": {...}, "errors": [...]}   (reads only)
     act(plan)          -> {"replied": [...], "dms": [...], "skipped": [...], "errors": [...]}
 
 plan = {"replies": [{"platform", "comment_id", "message"}], "dm": ["<comment_id>", ...]}
 A comment id may be replied to once and DM'd once - the log in the state folder remembers it across runs.
+
+"shop" (Simon 8/12-2026, after the Etsy shop was suspended 7/12 over an unpaid 4.11 DKK bill that sat unread for a
+week): Etsy mails of the last 24 hours in the xBE inbox (read only) - billing problems, new orders and buyer
+messages - so the routine can tell Simon the same evening.
 """
 import datetime as _dt
 import json
@@ -64,6 +68,40 @@ def _ts(s):
 
 def _now():
     return _dt.datetime.now(_dt.timezone.utc)
+
+
+# ---------------------------------------------------------------- the shop inbox (Etsy mails, read only)
+GMAIL_XBE = "gmail_osela-tare"   # the xBE inbox - Etsy and KDP mails (read only)
+SHOP_HOURS = 24                  # the routine runs once a day
+SHOP_KINDS = [  # first match wins: a billing problem is never filed as an order
+    ("billing", r"payment failed|payment (was )?declined|outstanding balance|past due|unpaid|suspend|"
+                r"update your (payment|billing)|couldn.t (charge|process)"),
+    ("order", r"you made a sale|new order|order #|you.ve got an order|sold on etsy"),
+    ("message", r"new message|sent you a message|message from|conversation|has a question|replied to your"),
+]
+
+
+def shop_inbox(now=None):
+    """Etsy mails since yesterday's run, sorted into billing / order / message. Other Etsy mail is ignored."""
+    now = now or _now()
+    since = now - _dt.timedelta(hours=SHOP_HOURS, minutes=10)
+    data = _rc("GMAIL_FETCH_EMAILS", {"query": f"from:etsy.com after:{int(since.timestamp())}", "max_results": 30,
+                                      "include_payload": True}, GMAIL_XBE)
+    out = {"billing": [], "order": [], "message": []}
+    for m in data.get("messages") or []:
+        subj = m.get("subject") or ""
+        try:
+            t = _ts(m.get("messageTimestamp"))
+        except Exception:  # noqa: BLE001
+            t = now
+        if t < since:
+            continue
+        head = subj + " " + (m.get("messageText") or "")[:400]
+        for kind, rx in SHOP_KINDS:
+            if re.search(rx, head if kind == "billing" else subj, re.I):
+                out[kind].append({"subject": subj[:140], "time": t.isoformat(timespec="minutes")})
+                break
+    return out
 
 
 def has_keyword(text, word=None):
@@ -214,8 +252,13 @@ def collect(now=None):
         key = f"{c['platform']}:{c['user_id']}"
         c["code_sent"] = (c["comment_id"] in log["dm"] or key in log["dm_users"] or key in done_users)
     todo = [c for c in comments if not c["replied_before"] or (live and c["keyword"] and not c["code_sent"])]
+    try:
+        shop = shop_inbox(now)
+    except Exception as ex:  # noqa: BLE001
+        shop = None
+        errors.append(f"shop inbox: {type(ex).__name__}: {str(ex)[:200]}")
     return {"comments": todo, "already_handled": len(comments) - len(todo),
-            "promo": {"live": live, "word": PROMO["word"], "until": PROMO["until"]}, "errors": errors}
+            "promo": {"live": live, "word": PROMO["word"], "until": PROMO["until"]}, "shop": shop, "errors": errors}
 
 
 # ---------------------------------------------------------------- act (each reply / DM at most once)

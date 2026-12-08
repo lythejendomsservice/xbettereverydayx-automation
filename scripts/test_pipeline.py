@@ -782,6 +782,13 @@ CF = {
     "INSTAGRAM_GET_IG_COMMENT_REPLIES": {"data": []},
     "INSTAGRAM_POST_IG_COMMENT_REPLIES": {"id": "r1"}, "FACEBOOK_CREATE_COMMENT": {"id": "r2"},
     "YOUTUBE_CREATE_COMMENT_REPLY": {"id": "r3"},
+    "GMAIL_FETCH_EMAILS": {"messages": [
+        {"subject": "IMPORTANT: Your payment failed", "messageText": "", "messageTimestamp": "2026-12-06T10:00:00Z"},
+        {"subject": "Your account xBetterEverydayx has been suspended", "messageTimestamp": "2026-12-06T11:00:00Z"},
+        {"subject": "You made a sale on Etsy - Ship by Dec 10 [$4.50, Order #123]", "messageTimestamp": "2026-12-06T12:00:00Z"},
+        {"subject": "Etsy Conversations: new message from Anna", "messageTimestamp": "2026-12-06T13:00:00Z"},
+        {"subject": "This week in your shop", "messageTimestamp": "2026-12-06T14:00:00Z"},
+        {"subject": "You made a sale on Etsy - old", "messageTimestamp": "2026-12-01T12:00:00Z"}]},
 }
 ccalls, dms = [], []
 cns["run_composio_tool"] = lambda slug, args, account=None: (ccalls.append(slug) or {"successful": True, "data": CF[slug]}, None)
@@ -795,6 +802,10 @@ col = cns["collect"](NOW_C)
 ids = {c["comment_id"] for c in col["comments"]}
 check("community: collects IG, FB, YouTube; skips our own and already answered comments",
       ids == {"c1", "f1", "y1"} and col["errors"] == [], (ids, col["errors"]))
+shop = col["shop"]
+check("community: shop inbox sorts the last day's Etsy mail into billing / order / message, ignores the rest",
+      [len(shop["billing"]), len(shop["order"]), len(shop["message"])] == [2, 1, 1]
+      and "Order #123" in shop["order"][0]["subject"], (shop, NOW_C))
 check("community: keyword only counts on Instagram and Facebook (YouTube has no DM)",
       {c["comment_id"]: c["keyword"] for c in col["comments"]} == {"c1": True, "f1": True, "y1": False})
 plan = {"replies": [{"platform": "instagram", "comment_id": "c1", "message": "Glad it landed, Anna. Keep showing up."},

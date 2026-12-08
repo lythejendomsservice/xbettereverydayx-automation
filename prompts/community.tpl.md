@@ -45,6 +45,12 @@ print(json.dumps(act(PLAN), indent=1, default=str))
 Run this cell ONCE. Never run it again in this run - the code has logged what it did.
 
 ## 4. Report
-If there are SENSITIVE comments, or "errors" in step 3 (not a YouTube quota limit): send ONE PushNotification
-in Danish, e.g. "xBetterEverydayx: 2 kommentarer kræver dit svar" with a one-line summary of each and the link.
-Otherwise send no notification. Never send emails.
+"shop" from step 1: Etsy mails of the last 24 hours in the xBE inbox (Simon 8/12-2026). Mention in the notification:
+- "billing" (payment failed, shop suspended): FIRST, e.g. "Etsy: betalingen fejlede / butikken er suspenderet -
+  betal på etsy.com/your/account/billing/".
+- "order": "Etsy-salg: N" with the subjects.
+- "message": "Køberbesked på Etsy - svar i Etsy-appen" (never answer buyers yourself).
+"shop" is null and "errors" has "shop inbox": mention it in one line.
+If there are SENSITIVE comments, anything in "shop", or "errors" in step 3 (not a YouTube quota limit): send ONE
+PushNotification in Danish, e.g. "xBetterEverydayx: 2 kommentarer kræver dit svar · Etsy-salg: 1" with a one-line
+summary of each and the link. Otherwise send no notification. Never send emails.
