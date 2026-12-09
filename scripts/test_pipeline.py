@@ -559,15 +559,33 @@ r = ns["publish"](EARLY, "early")
 check("early: today's product pin already on the board -> skipped, not pinned twice",
       r["product_pin"].startswith("skipped") and [c[0] for c in calls].count("PINTEREST_CREATE_PIN") == 1, r)
 ppf = ns["product_pin_for"]
-check("product pins: 24 days from 29/11 (New Year products from 11/12), each pin once, then none",
+check("product pins: one a day from 29/11 (early only), New Year products from 11/12",
       ppf(dt.date(2026, 11, 28)) is None and ppf(dt.date(2026, 12, 10))[0] == "pin_nzd_4.jpg"
-      and ppf(dt.date(2026, 12, 11))[0] == "pin_bd_1.jpg" and ppf(dt.date(2026, 12, 22))[0] == "pin_gw_4.jpg"
-      and ppf(dt.date(2026, 12, 23)) is None and len({p[0] for p in ns["PRODUCT_PINS"]}) == 24
-      and all(p[3] in ns["ETSY"] for p in ns["PRODUCT_PINS"]))
+      and ppf(dt.date(2026, 12, 11))[0] == "pin_bd_1.jpg" and ppf(dt.date(2026, 12, 11), "midday") is None
+      and len({p[0] for p in ns["PRODUCT_PINS"]}) == 24 and all(p[3] in ns["ETSY"] for p in ns["PRODUCT_PINS"]))
+allp = ns["PRODUCT_PINS"] + ns["NY_PINS"]
+days = [dt.date(2026, 12, 12) + dt.timedelta(days=k) for k in range(35)]
+seq = [ppf(d, sl) for d in days for sl in ("early", "midday")]
+check("New Year pins: two a day 12/12-15/1 (early + midday), the 11 unposted product pins first, never twice, "
+      "none on the evening run or after 15/1",
+      ppf(dt.date(2026, 12, 12))[0] == "pin_wp_1.jpg" and ppf(dt.date(2026, 12, 12), "midday")[0] == "pin_gw_1.jpg"
+      and all(seq) and len({p[0] for p in seq}) == 70 and seq[11][0] == ns["NY_PINS"][0][0]
+      and ppf(dt.date(2026, 12, 20), "evening") is None and ppf(dt.date(2027, 1, 16)) is None
+      and len(ns["NY_PINS"]) == 60 and all(p[3] in ns["ETSY"] for p in ns["NY_PINS"])
+      and all(seq[k][3] != seq[k + 1][3] for k in range(11, 69)))
 import hashlib  # noqa: E402
 check("product pins: every file exists and matches its hash, texts fit Pinterest limits", all(
     hashlib.sha256(open(os.path.join(ROOT, "assets", "pins", p[0]), "rb").read()).hexdigest() == p[1]
-    for p in ns["PRODUCT_PINS"]) and all(len(p[4]) <= 100 and len(p[5]) + 60 <= 800 for p in ns["PRODUCT_PINS"]))
+    for p in allp) and all(len(p[4]) <= 100 and len(p[5]) + 60 <= 800 for p in allp)
+    and len({p[4] for p in allp}) == len(allp))
+
+s_mid = dict(OK_SCRIPT, PINTEREST_CREATE_PIN=[{"id": "q2"}, {"id": "pp2"}], PINTEREST_LIST_PINS=[{"items": []}])
+ns, calls, _ = load({k: list(v) for k, v in s_mid.items()}, now=dt.datetime(2026, 12, 12, 13, 9, tzinfo=CPH_WINTER))
+r9 = ns["publish"](MORNING, "midday")
+pins9 = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
+check("midday 12/12: slide-1 pin + the day's second product pin (hash-checked), Etsy link with the coupon",
+      r9.get("product_pin") == "ok pp2 pin_gw_1.jpg" and len(pins9) == 2
+      and pins9[1][1]["link"].startswith(ns["ETSY"]["2027 goal workbook"]), r9)
 
 # ---------------------------------------------------------------- prompts: which slot each routine posts
 def slot_lines(name):

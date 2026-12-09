@@ -147,6 +147,134 @@ PRODUCT_PINS = [
     ("pin_gw_4.jpg", "d7279a3ab1d0319c5263c9d41aa729adbdd69593b3cd161b92335e1309067efc", "products", "2027 goal workbook",
      "Three goals, not ten: printable 2027 goal planner", _GW),
 ]
+# New Year pins (marketing plan point E, approved by Simon 9/12-2026): from 12/12 two product pins a day - the early
+# and the midday run - until 15/1: first the product pins not yet posted, then 60 New Year pins (10 per product,
+# assets/pins/pin_ny_*), alternating products. Titles carry the New Year search words.
+_NY = " Made for New Year's goals and a fresh start in 2027."
+NY_PINS = [
+    ("pin_ny_rs_01.jpg", "5199eb1f3c7bf152006c5aa5d45c9489bfdd43c5fe45fb5b94f9a48cca08feb6", "products", "discipline reset",
+     "New Year Discipline Challenge: 30-Day Printable Self-Discipline Workbook", _RS + _NY),
+    ("pin_ny_nzd_01.jpg", "b4498ee8dbf4a991629dc854a1812fe93707ab9bae3546415857115892a36a08", "nozero", "no zero days",
+     "2027 New Year Goal: Never Have a Zero Day - Printable 365-Day Habit Tracker", _NZD + _NY),
+    ("pin_ny_ht_01.jpg", "e9488e06b4cd04dccbcf02c50c5f68e7459adb2fcf66612aaa88c38940e5b537", "products", "2027 habit tracker",
+     "2027 Habit Tracker Printable: Monthly Habit Tracker PDF January to December", _HT + _NY),
+    ("pin_ny_wp_01.jpg", "cbc4ab8d5ea565bb6101a81f5e4d0f5ad81dd602fd250c0a588ed74eabc40a4c", "products", "2027 weekly planner",
+     "2027 Weekly Planner Printable: Dated, Monday Start, Minimalist Black", _WP + _NY),
+    ("pin_ny_gw_01.jpg", "59beee17505d89d99c2041d886efeaa0a26da124e53190baf6c8dd0adfef8c6f", "products", "2027 goal workbook",
+     "2027 Goal Setting Workbook Printable: Plan Your New Year in One Evening", _GW + _NY),
+    ("pin_ny_bd_01.jpg", "f8667129b7fb2d0ba32e78b8dcaf9a74790e062f6998b450e1432dd08a702ff6", "products", "2027 bundle",
+     "2027 Planner Bundle Printable: Weekly Planner, Goal Workbook, Habit Tracker", _BD + _NY),
+    ("pin_ny_rs_02.jpg", "7f78359c5056407b329980d6ada6b7391f2b563b8c43ea3f968641dfa601cbf7", "products", "discipline reset",
+     "30-Day Reset Printable: Start Your New Year Discipline Challenge Today", _RS + _NY),
+    ("pin_ny_nzd_02.jpg", "648134f0896345ff475fe25c8d4101ea9c675ead4915a51c70db6443d8149637", "nozero", "no zero days",
+     "No Zero Days 365-Day Habit Tracker Printable, Undated, Start Any Day", _NZD + _NY),
+    ("pin_ny_ht_02.jpg", "c7384628a298eb28dbe9fff8ad7530975cf30551d45876461c76fcb8b98b0449", "products", "2027 habit tracker",
+     "Dated 2027 Monthly Habit Tracker Printable, Minimalist Black and White", _HT + _NY),
+    ("pin_ny_wp_02.jpg", "d03858152cb5cfafacf305d9bc89fe29b409827d99847a24020240d1f07a97d3", "products", "2027 weekly planner",
+     "Minimalist 2027 Weekly Planner: Three Priorities a Week Printable PDF", _WP + _NY),
+    ("pin_ny_gw_02.jpg", "125d025acd7681c52c1130ce6dc3ff933bea4f6cc7b2d571527bb2d816ddf452", "products", "2027 goal workbook",
+     "New Year Goal Planner 2027: Three Goals Worksheet Printable PDF", _GW + _NY),
+    ("pin_ny_bd_02.jpg", "5cd68fbffa21123fba2f1ce5ca76241a84b71ea17d147d71883ab01efcd8ba97", "products", "2027 bundle",
+     "2027 Discipline Planner Bundle: 5 Printables for Goals and Habits", _BD + _NY),
+    ("pin_ny_rs_03.jpg", "2d6d839889f631509b397a2aaa053c15efc12957d799662926fcfaf9a7e8cd79", "products", "discipline reset",
+     "Beat New Year's Resolution Burnout: 30-Day Discipline Workbook PDF", _RS + _NY),
+    ("pin_ny_nzd_03.jpg", "81aed7a445011a11d87a2e071c1d5d792279d13327a5c9554e3c485cc79f6b20", "nozero", "no zero days",
+     "Simple Daily Habit Tracker Printable: One Line a Day for 365 Days", _NZD + _NY),
+    ("pin_ny_ht_03.jpg", "9b4ba754a482b6b3d290acc50791dc06db596c34d367ae6f8c9231b3deec72bd", "products", "2027 habit tracker",
+     "New Year Habit Tracker 2027: Monthly Review and Habit Planner Printable", _HT + _NY),
+    ("pin_ny_wp_03.jpg", "bfc0c124c958d43c624616a8a78e805b5997aa87523a32e783c501a01d98cd64", "products", "2027 weekly planner",
+     "Dated 2027 Weekly Planner Printable with Habit Boxes and Weekly Review", _WP + _NY),
+    ("pin_ny_gw_03.jpg", "5b377d8f34cad28e5976b77dace15db2f43893ff0679b221982b1017a78a475e", "products", "2027 goal workbook",
+     "2026 Year in Review and 2027 Goal Setting Worksheet Printable", _GW + _NY),
+    ("pin_ny_bd_03.jpg", "2bdef4bff60881f053cc3775ca50cce19bbbf8ecf3b3ddcc5f082a56e3d7a862", "products", "2027 bundle",
+     "New Year Printable Bundle 2027: Goal Setting, Planner and Trackers", _BD + _NY),
+    ("pin_ny_rs_04.jpg", "4f2061ae8eb37df28a91ea5fe281e7c00749a1f7f1855be9a6d599f5ba57320e", "products", "discipline reset",
+     "Start 2027 Disciplined: Printable 30-Day Self-Improvement Challenge", _RS + _NY),
+    ("pin_ny_nzd_04.jpg", "fd32339145708a1684eeb6f0159bef21e7082ed18cf85cd17c4c26458ea0fe47", "nozero", "no zero days",
+     "Keep Your New Year's Resolution: Printable 365-Day Streak Tracker", _NZD + _NY),
+    ("pin_ny_ht_04.jpg", "1cfd3adf79655b15c0b249e6d8a47dc9d91b536189bced3be097719c4cc2d16a", "products", "2027 habit tracker",
+     "What Gets Tracked Gets Done: 2027 Habit Tracker Printable PDF", _HT + _NY),
+    ("pin_ny_wp_04.jpg", "c0b04abc42ef987f81a7f43d152ce87446d7b4ab1b2dc1649eabdc785d9cf148", "products", "2027 weekly planner",
+     "2027 Weekly Planner with Quarterly Goals: Printable Agenda US Letter A4", _WP + _NY),
+    ("pin_ny_gw_04.jpg", "2698a3993463896edd1ffa3382fec0a4b023fd68e8efeee473d1235436a9c248", "products", "2027 goal workbook",
+     "Make 2027 Different: Printable Goal Workbook and Vision Worksheet", _GW + _NY),
+    ("pin_ny_bd_04.jpg", "ed8fa6f20a61281b0e05fc9437f836d5b9e181a725121d9e3b9f0a5771a213be", "products", "2027 bundle",
+     "Self Discipline Kit Printable: 2027 Planner Bundle PDF", _BD + _NY),
+    ("pin_ny_rs_05.jpg", "b9d03a8397c27b60407c116fcbb85ab96c91477ce0ba09fc48f5a7346dc87cc7", "products", "discipline reset",
+     "One Hard Thing a Day: Printable 30-Day Discipline Challenge for Men", _RS + _NY),
+    ("pin_ny_nzd_05.jpg", "7cccf82a29e41bf23c069a3543567ceb40b4d5b5c5b8c252f8beab83ec176622", "nozero", "no zero days",
+     "365-Day Habit Tracker Printable: Year at a Glance Streak Log PDF", _NZD + _NY),
+    ("pin_ny_ht_05.jpg", "1b9ccfe185447e90fb21756e30aa5882d5b089f43ea9d92c1d6f7798b36c1569", "products", "2027 habit tracker",
+     "2027 Habit Tracker Printable for New Year's Goals, US Letter and A4", _HT + _NY),
+    ("pin_ny_wp_05.jpg", "31d24e790cc1363c6d68514eb0aca2dc7d368c3919ba75c8778e6d6d6dcc7c83", "products", "2027 weekly planner",
+     "New Year Planner 2027: Printable Weekly Planner for Goals and Habits", _WP + _NY),
+    ("pin_ny_gw_05.jpg", "e8765a53058daee9d13d09c290e954d87029a0ac4d53baf799db961d3812298c", "products", "2027 goal workbook",
+     "New Year's Resolution Planner: 2027 Goal Workbook with If-Then Plans", _GW + _NY),
+    ("pin_ny_bd_05.jpg", "cef2fadbe068b0af93954d41c05a9e8a5cd885e049ca217b2cd0045a9c7de1d8", "products", "2027 bundle",
+     "New Year Starter Kit 2027: Printable Planner and Habit Tracker Bundle", _BD + _NY),
+    ("pin_ny_rs_06.jpg", "42e7a0ec71af6586b0c582f51e891b0aa8a7ef0a5d799ab5ae0339014d945d24", "products", "discipline reset",
+     "January Reset Workbook: 30-Day Self-Discipline Journal Printable", _RS + _NY),
+    ("pin_ny_nzd_06.jpg", "ff3606682f0f6d17eed4ccf43f13610f09cb4720c3449c1409d42cbcb29749a9", "nozero", "no zero days",
+     "Year Long Habit Tracker Printable for a Fresh Start in 2027", _NZD + _NY),
+    ("pin_ny_ht_06.jpg", "aeb034fa3ead951be835bc8975b7496a15a6e6d75644a30e441b6cc55cf2987a", "products", "2027 habit tracker",
+     "Monthly Habit Tracker 2027: Fill a Box Every Night - Printable PDF", _HT + _NY),
+    ("pin_ny_wp_06.jpg", "28c6e7b5051debae0e36927b9d1038f332aa223b8f39dfc3dae97e6dacc519f3", "products", "2027 weekly planner",
+     "Weekly Planner 2027 Printable for Men: Black Minimalist Design", _WP + _NY),
+    ("pin_ny_gw_06.jpg", "5738faab727e4c7a6de8f856f249fe83ba22514c9df41187407a26898c55ee5c", "products", "2027 goal workbook",
+     "Life Audit Worksheet 2027: Rate Your Life and Set Goals - Printable", _GW + _NY),
+    ("pin_ny_bd_06.jpg", "8abad9146f13297790d66a40635645719afd67a5834b6b55a0ebff3b9b1a93be", "products", "2027 bundle",
+     "Gift for Him: 2027 Printable Planner Bundle for Goals and Discipline", _BD + _NY),
+    ("pin_ny_rs_07.jpg", "d3a8175c8f1e9924c4293afa4bdf77c3a31ee051013f5b7f4f8bc0128a30e2e6", "products", "discipline reset",
+     "Stop Starting Over: 30-Day Habit and Discipline Workbook PDF", _RS + _NY),
+    ("pin_ny_nzd_07.jpg", "9f162db2a3142dcfdcce1ad499b0d575f736a51ab44028697f7ee02ff0b5b9ee", "nozero", "no zero days",
+     "Never Break the Chain: Undated Daily Habit Tracker Printable PDF", _NZD + _NY),
+    ("pin_ny_ht_07.jpg", "7c240460d088463b75e322c6ebc61cf0324cf0959494438cc65f9dbbda62cd2e", "products", "2027 habit tracker",
+     "2027 Routine Tracker Printable: Build Better Habits Month by Month", _HT + _NY),
+    ("pin_ny_wp_07.jpg", "ef948f8520ff302ab2d870bfeab4d57f535c86144cdf3d58375de1cf35da41c6", "products", "2027 weekly planner",
+     "Productivity Planner 2027: Weekly Priorities and Habit Tracker Printable", _WP + _NY),
+    ("pin_ny_gw_07.jpg", "751e0be204f12d8fafea40332d74d1a1687057d33bf4068f044cbc52136f383b", "products", "2027 goal workbook",
+     "12-Week Goal Sprint Printable: 2027 Goal Setting Workbook PDF", _GW + _NY),
+    ("pin_ny_bd_07.jpg", "5375284a23df46c26aec7acd2151bd9e48adb0e5b907e5db5523d821b93d847f", "products", "2027 bundle",
+     "2027 Goal Setting and Weekly Planning Bundle Printable PDF", _BD + _NY),
+    ("pin_ny_rs_08.jpg", "48bafb25cb773c816f602c103688fafdafc81784644f57c39eb9fe4de878372b", "products", "discipline reset",
+     "Gift for Him: Printable 30-Day Discipline Challenge Workbook", _RS + _NY),
+    ("pin_ny_nzd_08.jpg", "c92df157e4fca2b85b84226e12a835c809764e30972772fec21ff59171d2eded", "nozero", "no zero days",
+     "Daily Discipline Log Printable: Track Your Year in 365 Boxes", _NZD + _NY),
+    ("pin_ny_ht_08.jpg", "7513a7e7e72286911dd2108e2d4ea11d803bcbf8e5fa524ed846ecb1ba3b33f2", "products", "2027 habit tracker",
+     "Habits That Stick: 2027 Monthly Habit Tracker with Review Pages", _HT + _NY),
+    ("pin_ny_wp_08.jpg", "288c90b4fe9f30c650f49118c5bb6bd3310deb3e0092129d1900719c3a20bb3c", "products", "2027 weekly planner",
+     "Simple 2027 Weekly Planner Printable That You'll Actually Use", _WP + _NY),
+    ("pin_ny_gw_08.jpg", "6ad1456ba69640dcbfcb64a2878d7b870d37c6a3924c5a05081b7dffe3ff0d16", "products", "2027 goal workbook",
+     "Vision Worksheet 2027: Decide Who You'll Be by December - Printable", _GW + _NY),
+    ("pin_ny_bd_08.jpg", "47cb54dcdf28b78e402d749624ccfb77c8e4c860acc059111a5c051f404ade4e", "products", "2027 bundle",
+     "Printable 2027 Planner Set: Everything to Start the Year with a Plan", _BD + _NY),
+    ("pin_ny_rs_09.jpg", "ed420a728b2b59a417e3ee10ff14ff69bea94be1a712a4ba5561c26e9b6dff4c", "products", "discipline reset",
+     "Self-Discipline Journal Printable: 30 Daily Challenges and Tracker", _RS + _NY),
+    ("pin_ny_nzd_09.jpg", "9ffc4b4a0ba7f1dda90af567b720232d0399bccbff9bf62767190455698b299e", "nozero", "no zero days",
+     "Habit Streak Tracker Printable with Milestones, Undated 365 Days", _NZD + _NY),
+    ("pin_ny_ht_09.jpg", "1b221be455b5c29368e258b3e2a86a67acf4450c28dd39d6fb63a3bffb6390e0", "products", "2027 habit tracker",
+     "My 2027 Standard: Printable Habit Tracker and Year Planner", _HT + _NY),
+    ("pin_ny_wp_09.jpg", "c15e7121b9b054c622f276ee19ebcb1f7f0392b3e9111ff46dde3b3ee9ab1971", "products", "2027 weekly planner",
+     "2027 Dated Weekly Agenda Printable: 53 Weeks, Monday Start", _WP + _NY),
+    ("pin_ny_gw_09.jpg", "d5e2d3fadf2710a27e6ef7e1ea9778a47085ecf929b2bef785757166b41e2e61", "products", "2027 goal workbook",
+     "Goals That Last Past February: 2027 Goal Workbook Printable", _GW + _NY),
+    ("pin_ny_bd_09.jpg", "c27456c76ceb80f4dcc20bbb1d74ef426a67c774942e77a29c984dcf5da38b91", "products", "2027 bundle",
+     "Complete 2027 Planner Bundle Printable: Weekly, Monthly and Yearly", _BD + _NY),
+    ("pin_ny_rs_10.jpg", "b86f0b69f1dfdc1b347c89249edaa479c1eed15da83d244fd4b77041c45950d2", "products", "discipline reset",
+     "No Zero Days 30-Day Challenge: Printable Discipline Workbook US Letter A4", _RS + _NY),
+    ("pin_ny_nzd_10.jpg", "982258930cc938c939a7d574e6d8418adac7231bc37aa02e7bbd1793a5f2ffea", "nozero", "no zero days",
+     "Minimalist Habit Tracker Printable for Men: No Zero Days 365", _NZD + _NY),
+    ("pin_ny_ht_10.jpg", "31a93a26b743440be9f0662387fb2ff3efef8c9cfa25a4c0796de4a73b12f263", "products", "2027 habit tracker",
+     "2027 Printable Habit Tracker: Instant Download for the New Year", _HT + _NY),
+    ("pin_ny_wp_10.jpg", "a30c1bba092c771bb92ca3ede52ed56c0bdc74d431c21111eb24beb70ea072a4", "products", "2027 weekly planner",
+     "2027 Weekly Planner Printable Instant Download for a Fresh Start", _WP + _NY),
+    ("pin_ny_gw_10.jpg", "ba75717cb78e87544a3966d59ac15487f68274030f52b721679677381f525241", "products", "2027 goal workbook",
+     "2027 Goal Planner Printable Instant Download, US Letter and A4", _GW + _NY),
+    ("pin_ny_bd_10.jpg", "cddee66bb9e1e1fd474ac2a066cbd07cea40d12e7d93258a7ffbc4e9251065ed", "products", "2027 bundle",
+     "Minimalist Black 2027 Planner Bundle for Men: Printable Discipline Kit", _BD + _NY),
+]
+NY_PINS_START = _dt.date(2026, 12, 12)
+NY_PINS_END = _dt.date(2027, 1, 15)
 GUMROAD_URL = PRODUCTS["circle audit"]
 STORE_URL = "https://xbettereverydayx.gumroad.com"  # the bio link should be the store, so every product is one tap away
 # Simon set up Linktree 5/12-2026 (Etsy, Gumroad, Amazon): the bio link on every profile. A general call to action
@@ -615,15 +743,27 @@ def _publish_pinterest(caption, image_path, alt):
         return _create_pin("quotes", f.read(), title, desc, link, alt)
 
 
-def product_pin_for(day):
-    """Today's product pin, or None when all product pins have had their day."""
-    i = (day - PRODUCT_PINS_START).days
-    return PRODUCT_PINS[i] if 0 <= i < len(PRODUCT_PINS) else None
+def _pin_queue():
+    """From NY_PINS_START: the product pins not yet posted, then the New Year pins."""
+    return PRODUCT_PINS[(NY_PINS_START - PRODUCT_PINS_START).days:] + NY_PINS
 
 
-def _product_pin(commit):
-    """One product pin a day from assets/pins/ (early run). Skips when today's pin is already on its board."""
-    pin = product_pin_for(now_cph().date())
+def product_pin_for(day, slot="early"):
+    """The product pin for this day and run, or None. One a day (early) until 11/12; from 12/12 to 15/1 two a day
+    (early and midday)."""
+    if day < NY_PINS_START:
+        i = (day - PRODUCT_PINS_START).days
+        return PRODUCT_PINS[i] if slot == "early" and 0 <= i < len(PRODUCT_PINS) else None
+    if day > NY_PINS_END or slot not in ("early", "midday"):
+        return None
+    q = _pin_queue()
+    i = (day - NY_PINS_START).days * 2 + (slot == "midday")
+    return q[i] if i < len(q) else None
+
+
+def _product_pin(commit, slot="early"):
+    """Today's product pin for this run from assets/pins/. Skips when it is already on its board."""
+    pin = product_pin_for(now_cph().date(), slot)
     if not pin:
         return "none (all product pins posted)"
     fname, sha, board, product, title, desc = pin
@@ -918,7 +1058,7 @@ def _end_slides(key, slot):
     if key not in END_SLIDES:  # noqa: F821 (xbe_endslide.py)
         raise ValueError(f"unknown end slide {key!r} - use one of {sorted(END_SLIDES)}")  # noqa: F821
     fname = END_SLIDES[key]["pin"]  # noqa: F821
-    pin = next(p for p in PRODUCT_PINS if p[0] == fname)
+    pin = next(p for p in PRODUCT_PINS + NY_PINS if p[0] == fname)
     data = requests.get(REPO_RAW + globals().get("XBE_COMMIT", "main") + "/assets/pins/" + fname, timeout=60).content
     if hashlib.sha256(data).hexdigest() != pin[1]:
         raise RuntimeError(f"{fname}: hash mismatch")
@@ -1091,9 +1231,9 @@ def publish(content, slot, dry_run=False):
                 out["pinterest"] = _publish_pinterest(caption, res["files"][0], res["alt_texts"][0])
             except Exception as ex:  # noqa: BLE001
                 out["pinterest"] = f"FAILED: {ex}"
-            if slot == "early":
+            if product_pin_for(now_cph().date(), slot) or slot == "early":
                 try:
-                    out["product_pin"] = _product_pin(globals().get("XBE_COMMIT", "main"))
+                    out["product_pin"] = _product_pin(globals().get("XBE_COMMIT", "main"), slot)
                 except Exception as ex:  # noqa: BLE001
                     out["product_pin"] = f"FAILED: {ex}"
         if slot in SHORT_SLOTS:

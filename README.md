@@ -34,7 +34,7 @@ Three posts a day on @xbettereverydayx (since 27/11-2026; the followers are ~1/3
 
 After a verified Instagram post the early quote and slide 1 of the midday carousel are pinned to the board
 "Discipline & Self-Improvement", linked to the Etsy listing (Circle Audit captions: Gumroad). The early run also
-posts one product pin a day from `assets/pins/` (24 pins, 2:3, one a day from 29/11 to 22/12, each once, hash-checked like the code; the New Year products from 11/12)
+posts one product pin a day from `assets/pins/` (2:3, each once, hash-checked like the code; the New Year products from 11/12). From 12/12 to 15/1 (New Year plan, Simon 9/12-2026) the early and the midday run post one each: the unposted product pins, then 60 New Year pins `pin_ny_*` (10 per product, New Year search words in the titles)
 to the product boards. A Pinterest error never touches the Instagram/Facebook
 result; it is retried once, only after checking that the pin did not go out. The evening Reel's cover is pinned too.
 
@@ -60,7 +60,7 @@ Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook a
 | `scripts/` | the pinned code (`xbe_pipeline.py`, `xbe_reel.py`), the renderer source and the offline tests |
 | `prompts/` | the routine prompts, built from `task_template.md`; `archive/` holds v1 |
 | `assets/brand/`, `assets/fonts/` | the original logo, wordmark and fonts (OFL) |
-| `assets/pins/` | the 12 Pinterest product pins (marketing images only - the products themselves never go here) |
+| `assets/pins/` | the 84 Pinterest product pins (marketing images only - the products themselves never go here) |
 | `content/` | the test week for the render check |
 | `legacy/` | the old GitHub Actions poster and its leftovers, for reference only |
 
