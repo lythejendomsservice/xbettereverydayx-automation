@@ -1,15 +1,15 @@
-# Privacy Policy – SimonL96 Video Pipeline
+# Privacy Policy – Why Calculated Video Pipeline
 
 Last updated: December 10, 2026
 
-"SimonL96 Video Pipeline" is a private tool used only by the owner of the YouTube channel @SimonL96Dk
-(https://www.youtube.com/@SimonL96Dk) to upload videos to that channel. It is not offered to the public and has no
+"Why Calculated Video Pipeline" is a private tool used only by the owner of the YouTube channel @WhyCalculated
+("Why Calculated", https://www.youtube.com/@WhyCalculated) to upload videos to that channel. It is not offered to the public and has no
 other users.
 
 ## What the tool accesses
 
 With the channel owner's permission (Google OAuth), the tool uses the YouTube Data API with one scope,
-`youtube.upload`, to upload videos made by the owner to the @SimonL96Dk channel.
+`youtube.upload`, to upload videos made by the owner to the @WhyCalculated channel.
 
 It does not access any other Google data, any other channel, or any data about viewers.
 
