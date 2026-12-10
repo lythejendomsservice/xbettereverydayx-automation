@@ -273,6 +273,15 @@ def _reply(c, message):
     return str((r or {}).get("id") or ((r or {}).get("data") or {}).get("id") or "ok")
 
 
+def _ig_dm_owner():
+    """Who the Instagram DM call would send as. proxy_execute cannot pick an account - it uses Composio's DEFAULT
+    Instagram connection, which since 10/12-2026 can be another brand's (Misa). DMs go out only when it is xBE."""
+    res, err = proxy_execute("GET", "/me", "instagram", query_params={"fields": "username"})  # noqa: F821
+    if err or not isinstance(res, dict):
+        return f"unknown ({str(err)[:100]})"
+    return res.get("username") or "unknown"
+
+
 def _private_reply(c):
     """Meta's private reply: one DM to the person behind a comment (allowed within 7 days of the comment)."""
     body = {"recipient": {"comment_id": c["comment_id"]}, "message": {"text": PROMO["text"]}}
@@ -305,9 +314,20 @@ def act(plan, now=None):
     log = load_log()
     out = {"replied": [], "dms": [], "skipped": [], "errors": list(data["errors"])}
     per_platform = {}
+    blocked = set()  # Instagram DMs that cannot go out as xBE: no DM and no "check your DMs" reply either
+    ig_dms = [cid for cid in (plan or {}).get("dm") or [] if (by_id.get(cid) or {}).get("platform") == "instagram"]
+    if ig_dms:
+        owner = _ig_dm_owner()
+        if owner != IG_NAME:
+            blocked = set(ig_dms)
+            out["errors"].append(f"instagram DM: Composio's default Instagram connection is {owner}, not {IG_NAME} - "
+                                 f"{len(blocked)} code DM(s) and their replies held back")
     for item in (plan or {}).get("replies") or []:
         cid, msg = item.get("comment_id"), (item.get("message") or "").strip()
         c = by_id.get(cid)
+        if cid in blocked:
+            out["skipped"].append({"comment_id": cid, "why": "instagram DM unavailable (default connection is not xBE)"})
+            continue
         if not c or c["replied_before"]:
             out["skipped"].append({"comment_id": cid, "why": "unknown or already answered"})
             continue
@@ -331,7 +351,8 @@ def act(plan, now=None):
     replied_now = {r["comment_id"] for r in out["replied"]}
     for cid in (plan or {}).get("dm") or []:
         c = by_id.get(cid)
-        why = ("promo not live" if not data["promo"]["live"] else "unknown comment" if not c else
+        why = ("instagram DM unavailable (default connection is not xBE)" if cid in blocked else
+               "promo not live" if not data["promo"]["live"] else "unknown comment" if not c else
                "no keyword" if not c["keyword"] else "code already sent" if c["code_sent"] else
                "no public reply with it (it is what marks the code as sent)" if cid not in replied_now else None)
         if why:

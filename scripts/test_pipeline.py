@@ -810,7 +810,9 @@ CF = {
 }
 ccalls, dms = [], []
 cns["run_composio_tool"] = lambda slug, args, account=None: (ccalls.append(slug) or {"successful": True, "data": CF[slug]}, None)
-cns["proxy_execute"] = lambda method, ep, tk, body=None, **k: (dms.append((tk, ep, body)) or {"message_id": "dm1"}, None)
+IG_OWNER = ["xbettereverydayx"]
+cns["proxy_execute"] = lambda method, ep, tk, body=None, **k: (({"username": IG_OWNER[0]}, None) if ep == "/me" else
+                                                              (dms.append((tk, ep, body)) or {"message_id": "dm1"}, None))
 check("community: keyword matches as a word only", cns["has_keyword"]("proof!") and cns["has_keyword"]("PROOF")
       and not cns["has_keyword"]("waterproof jacket") and not cns["has_keyword"]("proofread"))
 check("community: reply rules (no links, hashtags, all caps; 3-25 words)",
@@ -851,6 +853,17 @@ r5 = cns["act"]({"replies": [{"platform": "facebook", "comment_id": "f1", "messa
                  "dm": ["f1"]}, NOW_C)
 check("community: without the log, a keyword comment we already answered never gets a second DM",
       r5["dms"] == [] and len(dms) == 1 and ("f1" not in c5 or c5["f1"]["code_sent"]), (r5, c5.get("f1")))
+CF["INSTAGRAM_GET_IG_MEDIA_COMMENTS"]["data"].append({"id": "c7", "text": "PROOF", "username": "eve", "from": {"id": "u7"},
+                                                     "timestamp": "2026-12-06T16:00:00+0000"})
+IG_OWNER[0] = "missabby_02"  # 10/12-2026: another brand's Instagram became Composio's default connection
+n_dm, n_rep = len(dms), ccalls.count("INSTAGRAM_POST_IG_COMMENT_REPLIES")
+r7 = cns["act"]({"replies": [{"platform": "instagram", "comment_id": "c7", "message": "Check your DMs - the code is on its way."}],
+                 "dm": ["c7"]}, NOW_C)
+check("community: Instagram DM held back (and its 'check your DMs' reply too) when the default connection is not xBE",
+      r7["dms"] == [] and r7["replied"] == [] and len(dms) == n_dm
+      and ccalls.count("INSTAGRAM_POST_IG_COMMENT_REPLIES") == n_rep
+      and any("missabby_02" in e for e in r7["errors"]), r7)
+IG_OWNER[0] = "xbettereverydayx"
 check("community: no DM without a public reply in the same run", cns["act"]({"dm": ["c9"]}, NOW_C)["dms"] == [])
 check("community: promo ends after its last day", not cns["promo_live"](dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc)))
 cns["PROMO"]["active"] = False
