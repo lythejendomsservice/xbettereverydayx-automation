@@ -14,7 +14,7 @@ import datetime as _dt
 import re
 from concurrent.futures import ThreadPoolExecutor
 
-IG = "instagram_stylet-manful"
+IG = "instagram_otto-dane"
 FB = "facebook_stoff-riksha"
 FB_PAGE = "1033703049835931"
 YT = "youtube_pelon-slite"

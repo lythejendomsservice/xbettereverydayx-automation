@@ -226,7 +226,7 @@ check("morning: caption has hashtags after a blank line", cont[1]["caption"].end
 fbc = next(c for c in calls if c[0] == "FACEBOOK_CREATE_MULTI_PHOTO_POST")
 check("morning: FB only to the xBE page with 3 direct links", fbc[1]["page_id"] == "1033703049835931"
       and len(fbc[1]["photo_urls"]) == 3 and all("r2.cloudflarestorage" in u for u in fbc[1]["photo_urls"]))
-check("morning: accounts are the xBE accounts", all(c[2] in ("instagram_stylet-manful", "facebook_stoff-riksha",
+check("morning: accounts are the xBE accounts", all(c[2] in ("instagram_otto-dane", "facebook_stoff-riksha",
                                                               "pinterest_fand-whiles") for c in calls))
 pin = next((c for c in calls if c[0] == "PINTEREST_CREATE_PIN"), None)
 check("morning: one pin of slide 1 on the quotes board, after Facebook", r["pinterest"] == "ok pin1"

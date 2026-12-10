@@ -43,7 +43,7 @@ import time
 
 import requests
 
-IG_ACCOUNT = "instagram_stylet-manful"
+IG_ACCOUNT = "instagram_otto-dane"
 IG_USER_ID = "30053245364263763"
 FB_ACCOUNT = "facebook_stoff-riksha"
 FB_PAGE_ID = "1033703049835931"  # Page "XBetterEverydayx" - never post anywhere else

@@ -20,7 +20,7 @@ import json
 import os
 import re
 
-IG = "instagram_stylet-manful"
+IG = "instagram_otto-dane"
 IG_USER = "30053245364263763"
 IG_NAME = "xbettereverydayx"
 FB = "facebook_stoff-riksha"
