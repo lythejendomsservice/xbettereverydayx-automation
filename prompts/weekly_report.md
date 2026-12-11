@@ -10,7 +10,7 @@ Koden er fra repoet lythejendomsservice/xbettereverydayx-automation, hentet ved 
 med SHA-256. Kør kun den kode.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "07662b1d309c7b661cf3e7484171045fe35d469e"
+XBE_COMMIT = "246a28372984bcfd53fc29bd9648cadaa6f3d6e8"
 _p, _h = "scripts/xbe_report.py", "e94b63dd56b232753df524be3ce2d3ae63647647c548638af3eaa299598cbf99"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
@@ -44,6 +44,10 @@ og 1/3 Asien/Australien.
 - Salg: Gumroad (antal, beløb, rabatkode, referrer), Etsy (salg og besøg; nævn regningsadvarsler tydeligt),
   KDP ("ukendt - tjek KDP-dashboardet", medmindre tallene findes).
 - Bot-kommentarer ("send me this post" o.l.) tæller ikke som ægte engagement.
+- KUN i rapporten søndag 20/12-2026 (test godkendt af Simon 11/12): kl. 07 kørte 12.-18/12 UDEN produkt-slutbillede,
+  kl. 13 med. Sammenlign Instagram-rækkevidde og -visninger for kl. 07 i testugen med kl. 13 i testugen og med kl. 07
+  før 8/12 (før slutbilledet kom på). Skriv tydeligt, at Simon fra 11/12 selv liker og kommenterer mere (rammer kl. 07
+  og 13 lige meget). Konkludér ærligt; små tal er små tal. Giv én anbefaling: slutbillede kl. 07 til eller fra.
 - Vær ærlig: små tal er små tal. Opfind aldrig tal; mangler et tal, så skriv at det mangler.
 
 ## 3. Send rapporten
