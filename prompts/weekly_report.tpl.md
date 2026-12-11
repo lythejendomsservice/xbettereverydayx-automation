@@ -44,6 +44,10 @@ og 1/3 Asien/Australien.
 - Salg: Gumroad (antal, beløb, rabatkode, referrer), Etsy (salg og besøg; nævn regningsadvarsler tydeligt),
   KDP ("ukendt - tjek KDP-dashboardet", medmindre tallene findes).
 - Bot-kommentarer ("send me this post" o.l.) tæller ikke som ægte engagement.
+- KUN i rapporten søndag 20/12-2026 (test godkendt af Simon 11/12): kl. 07 kørte 12.-18/12 UDEN produkt-slutbillede,
+  kl. 13 med. Sammenlign Instagram-rækkevidde og -visninger for kl. 07 i testugen med kl. 13 i testugen og med kl. 07
+  før 8/12 (før slutbilledet kom på). Skriv tydeligt, at Simon fra 11/12 selv liker og kommenterer mere (rammer kl. 07
+  og 13 lige meget). Konkludér ærligt; små tal er små tal. Giv én anbefaling: slutbillede kl. 07 til eller fra.
 - Vær ærlig: små tal er små tal. Opfind aldrig tal; mangler et tal, så skriv at det mangler.
 
 ## 3. Send rapporten

@@ -1048,6 +1048,15 @@ def finish(slot):
 
 # ---------------------------------------------------------------- product end slide (Simon 7/12-2026: approved)
 END_SLIDE_SLOTS = ("early", "midday")  # the Reel gets none - it protects watch time
+# Test (Simon 11/12-2026): the 07:00 post runs WITHOUT the product end slide for one week; 13:00 keeps it, so the
+# Sunday report 20/12 can compare. Days inclusive, Copenhagen time.
+END_SLIDE_PAUSE = {"early": (_dt.date(2026, 12, 12), _dt.date(2026, 12, 18))}
+
+
+def end_slide_paused(slot, day=None):
+    span = END_SLIDE_PAUSE.get(slot)
+    day = day or now_cph().date()
+    return bool(span) and span[0] <= day <= span[1]
 
 
 def _end_slides(key, slot):
@@ -1184,7 +1193,9 @@ def publish(content, slot, dry_run=False):
             return _publish_reel(content, slot, caption, out, dry_run, t0, ig_text)
 
         files, short_files = list(res["files"]), list(res["files"])
-        if content.get("end_slide"):
+        if content.get("end_slide") and end_slide_paused(slot):
+            out["end_slide"] = "paused (test 12-18/12: 07:00 without the product slide)"
+        elif content.get("end_slide"):
             out["stage"] = "end_slide"
             try:
                 promo_file, plain_file = _end_slides(content["end_slide"], slot)

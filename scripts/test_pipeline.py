@@ -927,6 +927,17 @@ r = ns["publish"](dict(EARLY, end_slide="nonsense"), "early")
 check("end slide: an unknown product is left out with a warning - the post still goes out as one image",
       r["ok"] and any(w.startswith("end slide left out") for w in r["warnings"])
       and "INSTAGRAM_POST_IG_USER_MEDIA" in [c[0] for c in calls], r)
+esp = ns["end_slide_paused"]
+check("end slide test: paused at 07:00 from 12/12 to 18/12 only, never at 13:00",
+      esp("early", dt.date(2026, 12, 12)) and esp("early", dt.date(2026, 12, 18))
+      and not esp("early", dt.date(2026, 12, 11)) and not esp("early", dt.date(2026, 12, 19))
+      and not esp("midday", dt.date(2026, 12, 15)))
+ns, calls, _ = load({k: list(v) for k, v in s.items()}, now=dt.datetime(2026, 12, 14, 7, 5, tzinfo=CPH_WINTER),
+                    fake_reel=True)
+r = ns["publish"](dict(EARLY, end_slide="discipline"), "early")
+check("end slide test: the 07 post on 14/12 goes out as one image, no product slide, no warning",
+      r["ok"] and "INSTAGRAM_POST_IG_USER_MEDIA" in [c[0] for c in calls] and r["end_slide"].startswith("paused")
+      and not r["warnings"], r)
 check("end slide: never on the evening Reel", "evening" not in ns["END_SLIDE_SLOTS"])
 if shutil.which("ffmpeg"):
     ns_r, _, _ = load()
