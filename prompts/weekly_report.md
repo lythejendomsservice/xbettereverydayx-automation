@@ -10,7 +10,7 @@ Koden er fra repoet lythejendomsservice/xbettereverydayx-automation, hentet ved 
 med SHA-256. Kør kun den kode.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "246a28372984bcfd53fc29bd9648cadaa6f3d6e8"
+XBE_COMMIT = "eafb8034b17458c7dfec28385d9540e8b3ad70ca"
 _p, _h = "scripts/xbe_report.py", "e94b63dd56b232753df524be3ce2d3ae63647647c548638af3eaa299598cbf99"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
