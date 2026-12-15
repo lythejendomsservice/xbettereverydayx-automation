@@ -82,7 +82,8 @@ one natural engagement question about today, then a short save prompt on its own
 The very last caption line is ONE short call to action that ends with exactly "Link in bio." - vary
 it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop waiting? Link in bio." On a
 product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
-it into the Linktree or product link on Facebook and YouTube and leaves it out where links do not work.)
+it into the Linktree or product link on Facebook, points YouTube to the channel page and leaves it out where
+links do not work.)
 Never mention discounts, codes or "comment X" yourself - until Dec 31 the code adds the one discount line where
 it belongs.
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them

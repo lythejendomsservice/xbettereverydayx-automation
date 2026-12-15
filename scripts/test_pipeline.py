@@ -622,9 +622,10 @@ for name, slot, cells in [("midday.md", "midday", 3), ("early.md", "early", 3), 
           lines_s == [f'SLOT = "{slot}"'] * cells and ("finish(SLOT)" in text_s) == (cells == 4)
           and "short(SLOT)" in text_s, lines_s)
 mid = open(os.path.join(ROOT, "prompts", "midday.md")).read()
-check("midday.md: Discipline Reset only on Tuesday and Friday, Facebook gets the link",
+check("midday.md: Discipline Reset only on Tuesday and Friday, not posted to Facebook (Reels only since 15/12)",
       "The 30-Day Discipline Reset" in mid and "Tuesday (weekday 2) and Friday (weekday 5)" in mid
-      and 'turned into the Gumroad link' in mid)
+      and "Facebook gets only the evening Reel - this post is not posted there." in mid
+      and 'turned into the Gumroad link' not in mid)
 for name in ("early.md", "midday.md", "evening.md", "quote.md"):
     text_s = open(os.path.join(ROOT, "prompts", name)).read()
     check(f"{name}: pins the Reel module too", text_s.count('"scripts/xbe_reel.py"') == text_s.count("XBE_COMMIT = ") >= 2)
