@@ -45,7 +45,7 @@ quieter, reflective line. Never the theme of the last midday carousel or evening
         "CAPTION_END": "one short question that invites a comment",
         "CTA_RULES": "Product promotion: none in early posts. Never mention products or sales (the general call to\n"
                      "action above is fine).",
-        "FB_NOTE": "Facebook gets the same text.",
+        "FB_NOTE": "Facebook gets only the evening Reel - this post is not posted there.",
     },
     "midday": {
         "SLOT_RULES": """MIDDAY = Instagram carousel with EXACTLY 3 slides that form ONE coherent message.
@@ -72,7 +72,7 @@ accountability.""",
   you one hard thing a day. Link in bio."
 - Never a hard sell, never prices, never URLs, never more than one product line.
 On all other days: no product mention at all.""",
-        "FB_NOTE": 'Facebook gets the same text, with "Link in bio." turned into the Gumroad link by the code.',
+        "FB_NOTE": "Facebook gets only the evening Reel - this post is not posted there.",
     },
     "evening": {
         "SLOT_RULES": """EVENING = ONE original quote of 5-25 words that stands alone without explanation,
@@ -153,8 +153,8 @@ render("quote", "<slot>", {
                    "day.\" (evening only; vary it)",
     "CTA_RULES": "Early posts - no product promotion: never mention products or sales (the general call to\n"
                  "action above is fine).\n" + _cta,
-    "FB_NOTE": 'Facebook gets the same image (early) or the Reel as a video (evening) with the same text, with\n'
-               '"Link in bio." turned into the Gumroad link by the code.',
+    "FB_NOTE": 'Facebook gets only the evening Reel, as a video with the same text and "Link in bio." turned into the\n'
+               'Gumroad link by the code. The 07:00 image is not posted there.',
     "REEL_STEPS": "REEL",
 })
 

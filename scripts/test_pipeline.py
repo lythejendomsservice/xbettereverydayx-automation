@@ -27,7 +27,7 @@ def ts(y, mo, d, h, mi, tz=CPH_WINTER):
     return dt.datetime(y, mo, d, h, mi, tzinfo=tz).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000")
 
 
-def load(script=None, now=None, fake_reel=False):
+def load(script=None, now=None, fake_reel=False, fb_images=True):
     """Fresh workbench-like namespace. script: dict slug -> list of responses (exceptions are raised).
     fake_reel: replace the (slow) video rendering with a stub that writes two small files."""
     os.makedirs("/tmp/xbe_assets", exist_ok=True)
@@ -86,6 +86,7 @@ def load(script=None, now=None, fake_reel=False):
 
     ns["time"] = types.SimpleNamespace(sleep=sleep, monotonic=monotonic)
     ns["REEL_STATE_DIRS"] = [tempfile.mkdtemp(prefix="xbe_state_")]
+    ns["FB_IMAGE_POSTS"] = fb_images  # the image path to Facebook stays tested; live it is off (Simon 15/12-2026)
     if now:
         ns["now_cph"] = lambda: now
         ns["_utc_now"] = lambda: now.astimezone(dt.timezone.utc)
@@ -383,7 +384,8 @@ check("reel: cover pinned (image URL, quotes board), YouTube Short public with #
       r["pinterest"] == "ok rp1" and len(pins) == 1 and pins[0][1]["media_source"]["source_type"] == "image_url"
       and "r2.cloudflarestorage" in pins[0][1]["media_source"]["url"] and r["youtube"] == "ok https://youtube.com/shorts/yt1"
       and yt[1]["privacyStatus"] == "public" and yt[1]["title"].endswith("#Shorts") and len(yt[1]["title"]) <= 100
-      and yt[1]["videoFile"]["s3key"] and "Get it here: https://xbettereverydayx.gumroad.com/l/wzidk" in yt[1]["description"]
+      and yt[1]["videoFile"]["s3key"] and "Link on our channel page." in yt[1]["description"]
+      and "gumroad.com" not in yt[1]["description"]
       and names.index("FACEBOOK_CREATE_VIDEO_POST") < names.index("YOUTUBE_MULTIPART_UPLOAD_VIDEO"), (r, names))
 d26 = dt.date(2026, 11, 26)
 if ns["tiktok_today"](d26):
@@ -897,6 +899,18 @@ check("promo: YouTube/TikTok text (social_text, fb_caption without promo) never 
 check("community: Instagram's own replies come without a username - they count as ours",
       cns["_ig_is_ours"]({"id": "1", "text": "Check your DMs"}) and cns["_ig_is_ours"]({"username": "xbettereverydayx"})
       and not cns["_ig_is_ours"]({"username": "anna"}))
+
+# ---------------------------------------------------------------- Facebook: Reels only (Simon 15/12-2026)
+check("live setting: Facebook gets no images or carousels", "FB_IMAGE_POSTS = False" in
+      open(os.path.join(ROOT, "scripts", "xbe_pipeline.py")).read())
+ns, calls, _ = load({k: list(v) for k, v in OK_SCRIPT.items()}, now=at(13, 9), fb_images=False)
+r = ns["publish"](MORNING, "midday")
+check("Facebook Reels only: the carousel goes to Instagram, nothing to Facebook",
+      r["ok"] and r["facebook"].startswith("skipped") and not any(c[0].startswith("FACEBOOK_") for c in calls)
+      and "INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH" in [c[0] for c in calls], (r, [c[0] for c in calls]))
+yc = ns["yt_caption"]("Line one.\nSerious about change? Link in bio.")
+check("YouTube Shorts: no dead link - the call to action points to the channel page",
+      yc.endswith("Serious about change? Link on our channel page.") and "http" not in yc, yc)
 
 # ---------------------------------------------------------------- Reel templates (Simon 11/12-2026)
 rtf = ns["reel_template_for"]

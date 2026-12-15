@@ -50,8 +50,12 @@ its three slides (the swipe label painted out, a dip to black between slides), e
 `short()` uploads at most once - a cut-off upload is reported, never repeated.
 
 Since 5/12-2026 every caption ends with one short call to action ending in "Link in bio." The bio link is the
-Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook and YouTube get the Linktree link
-(or the product link on a product day); TikTok and Pinterest leave the line out.
+Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook gets the Linktree link (or the product
+link on a product day); TikTok and Pinterest leave the line out. YouTube Shorts end the line with "Link on our channel
+page." instead, because links in Shorts descriptions and comments are not clickable.
+
+Since 15/12-2026 Facebook gets the evening Reel only (Simon): the 07:00 image and the 13:00 carousel go to Instagram
+(and Pinterest/YouTube) but not to Facebook (`FB_IMAGE_POSTS = False`).
 
 ## Repo layout
 

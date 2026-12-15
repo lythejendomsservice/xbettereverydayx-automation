@@ -47,6 +47,7 @@ IG_ACCOUNT = "instagram_otto-dane"
 IG_USER_ID = "30053245364263763"
 FB_ACCOUNT = "facebook_stoff-riksha"
 FB_PAGE_ID = "1033703049835931"  # Page "XBetterEverydayx" - never post anywhere else
+FB_IMAGE_POSTS = False  # Simon 15/12-2026: Facebook gets the evening Reel only - no images or carousels
 # Products that a caption may point to with "... Link in bio." - on Facebook that line gets the real link.
 PRODUCTS = {
     "circle audit": "https://xbettereverydayx.gumroad.com/l/wzidk",
@@ -959,8 +960,15 @@ def _reel_pinterest(st):
         raise
 
 
+def yt_caption(caption):
+    """YouTube Shorts: links in the description and comments are not clickable (YouTube, Aug 2023), so a
+    '... Link in bio.' line points to the links on the channel page instead of printing a dead URL."""
+    return "\n".join(ln.replace("Link in bio.", "Link on our channel page.") if ln.rstrip().endswith("Link in bio.")
+                     else ln for ln in caption.split("\n"))
+
+
 def _reel_youtube(st):
-    desc = fb_caption(st["slot"], st["caption"]) + "\n\n#Shorts"
+    desc = yt_caption(st["caption"]) + "\n\n#Shorts"
     r = _call("YOUTUBE_MULTIPART_UPLOAD_VIDEO", {
         "title": short_title(st["caption"]), "description": desc[:4900], "categoryId": "22", "privacyStatus": "public",
         "tags": ["xbettereverydayx", "motivation", "self improvement", "discipline", "mindset", "shorts"],
@@ -1240,10 +1248,13 @@ def publish(content, slot, dry_run=False):
             out["warnings"].append(f"verify: media_type={v.get('media_type')}, children={children}")
 
         out["stage"] = "facebook"
-        try:
-            out["facebook"] = _publish_facebook(slot, caption, up)
-        except Exception as ex:  # noqa: BLE001
-            out["facebook"] = f"FAILED: {ex}"
+        if not FB_IMAGE_POSTS:
+            out["facebook"] = "skipped (Facebook gets Reels only)"
+        else:
+            try:
+                out["facebook"] = _publish_facebook(slot, caption, up)
+            except Exception as ex:  # noqa: BLE001
+                out["facebook"] = f"FAILED: {ex}"
 
         if slot in PIN_SLOTS:
             out["stage"] = "pinterest"
