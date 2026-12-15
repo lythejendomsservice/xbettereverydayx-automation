@@ -488,6 +488,7 @@ def prepare(slot, dry_run=False):
         "weekday": now.isoweekday(),  # 1=Mon ... 7=Sun
         "recent_posts": [_summary_line(m) for m in media[:30]],  # newest first
         "learnings": weekly_learnings(),  # lessons from last Sunday's report (may be empty)
+        "reel_template": reel_template_for(now.date()) if SLOTS[slot].get("reel") else None,  # noqa: F821
     }
 
 
@@ -1002,11 +1003,12 @@ def _publish_reel(content, slot, caption, out, dry_run, t0, ig_text=None):
     out["stage"] = "video"
     shutil.rmtree(REEL_DIR, ignore_errors=True)
     rr = render_reel(slide["text"], slide.get("style"), content.get("theme", "dark"), REEL_DIR,  # noqa: F821
-                     sound=sound_for_day(now_cph().date()))  # noqa: F821 (xbe_reel.py) - a new sound every day
+                     sound=sound_for_day(now_cph().date()),  # noqa: F821 (xbe_reel.py) - a new sound every day
+                     template=reel_template_for(now_cph().date()))  # noqa: F821 - classic / punch take turns
     if not rr["ok"]:
         out["errors"] = rr["errors"]
         return out
-    out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
+    out["video_seconds"], out["sound"], out["reel_template"] = rr["duration"], rr.get("sound"), rr.get("template")
 
     out["stage"] = "upload"
     vid, cov = upload(rr["video"]), upload(rr["cover"])
@@ -1180,6 +1182,12 @@ def publish(content, slot, dry_run=False):
         if not res["ok"]:
             out["errors"] = res["errors"]
             return out
+        if SLOTS[slot].get("reel") and reel_template_for(now_cph().date()) == "punch":  # noqa: F821 (xbe_reel.py)
+            n_words = len(content["slides"][0]["text"].replace("*", " ").split())
+            if n_words > PUNCH_MAX_WORDS:  # noqa: F821
+                out["errors"] = [f"today's Reel is a punch Reel: {n_words} words - write ONE short line of at most "
+                                 f"{PUNCH_MAX_WORDS} words with the punchline first"]  # noqa: F821
+                return out
         want = SLOTS[slot]["images"]
         if len(res["files"]) != want:
             out["errors"] = [f"expected {want} image(s), got {len(res['files'])}"]

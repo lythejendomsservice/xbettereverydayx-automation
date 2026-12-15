@@ -90,14 +90,16 @@ def load(script=None, now=None, fake_reel=False):
         ns["now_cph"] = lambda: now
         ns["_utc_now"] = lambda: now.astimezone(dt.timezone.utc)
     if fake_reel:
-        def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", seed=None, sound=None):
-            ns["_last_sound"] = sound
+        def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", seed=None, sound=None,
+                        template="classic"):
+            ns["_last_sound"], ns["_last_template"] = sound, template
             os.makedirs(out_dir, exist_ok=True)
             for name in ("reel.mp4", "cover.jpg"):
                 with open(os.path.join(out_dir, name), "wb") as fh:
                     fh.write(b"x" * 1000)
             return {"ok": True, "errors": [], "video": os.path.join(out_dir, "reel.mp4"),
-                    "cover": os.path.join(out_dir, "cover.jpg"), "duration": 9.0, "sound": sound}
+                    "cover": os.path.join(out_dir, "cover.jpg"), "duration": 9.0, "sound": sound,
+                    "template": template}
         ns["render_reel"] = render_reel
     return ns, calls, uploads
 
@@ -895,6 +897,20 @@ check("promo: YouTube/TikTok text (social_text, fb_caption without promo) never 
 check("community: Instagram's own replies come without a username - they count as ours",
       cns["_ig_is_ours"]({"id": "1", "text": "Check your DMs"}) and cns["_ig_is_ours"]({"username": "xbettereverydayx"})
       and not cns["_ig_is_ours"]({"username": "anna"}))
+
+# ---------------------------------------------------------------- Reel templates (Simon 11/12-2026)
+rtf = ns["reel_template_for"]
+check("reel templates: classic until 18/12, then punch and classic take turns from 19/12",
+      [rtf(dt.date(2026, 12, d)) for d in (18, 19, 20, 21, 22)] == ["classic", "punch", "classic", "punch", "classic"])
+ns, calls, _ = load(reel_script(), now=dt.datetime(2026, 12, 19, 20, 4, tzinfo=CPH_WINTER), fake_reel=True)
+long_q = dict(EVENING, slides=[{"text": "one two three four five six seven eight nine ten eleven twelve *thirteen*"}])
+r = ns["publish"](long_q, "evening")
+check("punch day: a line over 12 words goes back to the writer (qc), nothing posted",
+      r["stage"] == "qc" and "punch" in r["errors"][0] and "INSTAGRAM_POST_IG_USER_MEDIA" not in [c[0] for c in calls], r)
+ns, calls, _ = load(reel_script(), now=dt.datetime(2026, 12, 19, 20, 4, tzinfo=CPH_WINTER), fake_reel=True)
+r = ns["publish"](dict(EVENING, slides=[{"text": "Comfort is the *slowest* way to lose."}]), "evening")
+check("punch day: a short line is rendered with the punch template", ns.get("_last_template") == "punch"
+      and r.get("reel_template") == "punch", r)
 
 # ---------------------------------------------------------------- product end slide (7/12-2026)
 s_es = dict(OK_SCRIPT, INSTAGRAM_GET_IG_MEDIA=[{"id": "m1", "media_type": "CAROUSEL_ALBUM", "permalink": "p",

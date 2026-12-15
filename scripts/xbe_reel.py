@@ -40,6 +40,17 @@ LEAD_IN = 0.25              # s before the first word
 HOLD_MIN, HOLD_MAX = 3.0, 4.5
 END_FADE = 0.5              # s - text fades out at the end
 MIN_LEN, MAX_LEN = 6.0, 13.0
+# Two Reel templates that alternate (Simon 11/12-2026 via the project lead): "classic" = word by word (above);
+# "punch" = the whole line lands in the first second, with movement from the very first frame, for ONE short line.
+REEL_TEMPLATES = ("classic", "punch")
+PUNCH_START = (2026, 12, 19)  # first punch day; then every other day
+PUNCH_MAX_WORDS = 12
+PUNCH_WORD_GAP = 0.035        # s - the line lands almost at once
+PUNCH_FADE = 0.22
+PUNCH_FLOOR = 0.35            # the first frame already shows the line, moving in
+PUNCH_RISE = 60               # px the line drops into place
+PUNCH_ZOOM = 0.12             # the X grows faster
+PUNCH_LEN = (6.0, 9.0)
 ZOOM = 0.05                 # the X grows 5 % over the clip
 SR = 48000
 MAX_MB = 50
@@ -128,6 +139,20 @@ def qc_reel_layout(lay):
     return errs
 
 
+def reel_template_for(day):
+    """classic before PUNCH_START; from then punch and classic take turns (punch on the start day)."""
+    import datetime as _d
+    start = _d.date(*PUNCH_START)
+    if day < start:
+        return "classic"
+    return "punch" if (day - start).days % 2 == 0 else "classic"
+
+
+def punch_timeline(n_words):
+    starts = [i * PUNCH_WORD_GAP for i in range(n_words)]
+    return starts, round(min(PUNCH_LEN[1], max(PUNCH_LEN[0], 5.0 + 0.12 * n_words)), 2)
+
+
 def reel_timeline(n_words):
     """Start time of each word and the clip length (s)."""
     starts = [LEAD_IN + i * WORD_GAP for i in range(n_words)]
@@ -184,8 +209,9 @@ def _base(theme, theme_name):
 
 
 class _Frames:
-    def __init__(self, lay, theme, theme_name, starts, total):
+    def __init__(self, lay, theme, theme_name, starts, total, template="classic"):
         self.lay, self.theme, self.starts, self.total = lay, theme, starts, total
+        self.punch = template == "punch"
         self.base = _base(theme, theme_name)
         self.wm_alpha = WATERMARK_OPACITY if theme_name == "dark" else 0.11  # noqa: F821
         self.wm_cache = {}
@@ -193,7 +219,7 @@ class _Frames:
 
     def frame(self, t, final=False):
         f = self.base.copy()
-        scale = 1.0 if final else 1.0 + ZOOM * t / self.total
+        scale = 1.0 if final else 1.0 + (PUNCH_ZOOM if self.punch else ZOOM) * t / self.total
         w = int(round(REEL_W * WATERMARK_WIDTH * scale / 2)) * 2  # noqa: F821
         if w not in self.wm_cache:
             self.wm_cache[w] = _mark("x_mark.png", w)
@@ -202,12 +228,19 @@ class _Frames:
         out = 1.0 if final else _clip01((self.total - t) / END_FADE)
         a = 1.0 if final else _ease(t / 0.3)
         ry = self.lay["rule_y"]
-        _blend(f, REEL_W // 2 - 34, ry, np.ones((6, 69), np.float32), RED, a * out)  # noqa: F821
+        if self.punch and not final:  # the red rule shoots out from the middle with the line
+            half = max(1, int(round(34 * _ease(t / 0.3))))
+            _blend(f, REEL_W // 2 - half, ry, np.ones((6, 2 * half + 1), np.float32), RED, out)  # noqa: F821
+        else:
+            _blend(f, REEL_W // 2 - 34, ry, np.ones((6, 69), np.float32), RED, a * out)  # noqa: F821
+        fade, rise = (PUNCH_FADE, PUNCH_RISE) if self.punch else (WORD_FADE, WORD_RISE)
         for p, start in zip(self.lay["words"], self.starts):
-            a = 1.0 if final else _ease((t - start) / WORD_FADE)
+            a = 1.0 if final else _ease((t - start) / fade)
+            if self.punch and not final:
+                a = PUNCH_FLOOR + (1 - PUNCH_FLOOR) * a
             if a <= 0:
                 continue
-            dy = 0 if final else int(round((1 - a) * WORD_RISE))
+            dy = 0 if final else int(round((1 - a) * rise))
             _blend(f, p["x"], p["y"] + dy, p["mask"], RED if p["accent"] else self.theme["text"], a * out)  # noqa: F821
         return f
 
@@ -521,10 +554,15 @@ def qc_reel(path, expected_seconds):
     return errs, round(seconds, 2)
 
 
-def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", seed=None, sound=None):
+def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", seed=None, sound=None,
+                template="classic"):
     """The quote as reel.mp4 (1080x1920, H.264 + AAC) and cover.jpg (all words shown).
-    sound: one of SOUND_STYLES (the pipeline picks today's with sound_for_day)."""
+    sound: one of SOUND_STYLES (the pipeline picks today's with sound_for_day).
+    template: "classic" (word by word) or "punch" (one short line that lands in the first second)."""
     out = {"ok": False, "errors": []}
+    if template not in REEL_TEMPLATES:
+        out["errors"] = [f"unknown Reel template {template!r}"]
+        return out
     theme = THEMES.get(theme_name)  # noqa: F821
     if theme is None:
         out["errors"] = [f"unknown theme {theme_name!r}"]
@@ -534,15 +572,20 @@ def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", se
     if errs:
         out["errors"] = errs
         return out
+    if template == "punch" and len(lay["words"]) > PUNCH_MAX_WORDS:
+        out["errors"] = [f"punch Reel: {len(lay['words'])} words - write ONE short line of at most "
+                         f"{PUNCH_MAX_WORDS} words"]
+        return out
     os.makedirs(out_dir, exist_ok=True)
-    starts, total = reel_timeline(len(lay["words"]))
+    starts, total = (punch_timeline if template == "punch" else reel_timeline)(len(lay["words"]))
     seed = seed if seed is not None else int(hashlib.sha256(text.encode()).hexdigest()[:8], 16)
-    frames = _Frames(lay, theme, theme_name, starts, total)
+    frames = _Frames(lay, theme, theme_name, starts, total, template)
     cover = os.path.join(out_dir, "cover.jpg")
     Image.fromarray(frames.frame(total, final=True)).save(cover, "JPEG", quality=92, optimize=True)
     wav = os.path.join(out_dir, "sound.wav")
     sound = sound if sound in SOUND_STYLES else SOUND_STYLES[seed % len(SOUND_STYLES)]
-    write_wav(wav, make_sound(total, seed, style=sound, accent=starts[-1] + WORD_FADE))
+    accent = 0.12 if template == "punch" else starts[-1] + WORD_FADE  # punch: the hit lands with the line
+    write_wav(wav, make_sound(total, seed, style=sound, accent=accent))
     video = os.path.join(out_dir, "reel.mp4")
     n_frames = int(round(total * REEL_FPS))
     cmd = [ffmpeg_exe(), "-y", "-loglevel", "error",
@@ -564,6 +607,7 @@ def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", se
         return out
     errs, seconds = qc_reel(video, n_frames / REEL_FPS)
     out.update(ok=not errs, errors=errs, video=video, cover=cover, duration=seconds, frames=n_frames, seed=seed, sound=sound,
+               template=template,
                style=lay["style"], font_size=lay["font_size"], lines=lay["lines"],
                size_mb=round(os.path.getsize(video) / 1e6, 2))
     return out
