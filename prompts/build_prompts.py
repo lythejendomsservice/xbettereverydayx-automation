@@ -85,7 +85,7 @@ The evening quote is posted as a Reel: the code shows it word by word over origi
 (6-13 seconds) and holds it at the end. Write it so it builds to its last words; 8-20 words works best.
 If step 1 shows "reel_template": "punch" (every other day from Dec 19), today's Reel lands the whole line in the
 first second instead: write ONE short line of at most 12 words with the punchline up front (5-10 words works
-best). The code rejects longer lines on punch days.""",
+best). A longer line still posts, but as the classic Reel that night.""",
         "CAPTION_END": 'an invitation to reflect or comment (a question is fine), then a short save prompt on its own\n'
                        'line (e.g. "Save this for the next hard day." - vary it)',
         "CTA_RULES": """Product promotion (Gumroad) - ONLY on Wednesday (weekday 3) and Sunday (weekday 7):

@@ -1002,9 +1002,16 @@ def _publish_reel(content, slot, caption, out, dry_run, t0, ig_text=None):
     slide = content["slides"][0]
     out["stage"] = "video"
     shutil.rmtree(REEL_DIR, ignore_errors=True)
+    template = reel_template_for(now_cph().date())  # noqa: F821 (xbe_reel.py) - classic / punch take turns
+    n_words = len(slide["text"].replace("*", " ").split())
+    if template == "punch" and n_words > PUNCH_MAX_WORDS:  # noqa: F821
+        # never lose the evening post: a line that is too long for punch runs as classic tonight
+        template = "classic"
+        out["reel_template_note"] = (f"punch day, but {n_words} words (max {PUNCH_MAX_WORDS}) - "  # noqa: F821
+                                     "rendered as classic")
     rr = render_reel(slide["text"], slide.get("style"), content.get("theme", "dark"), REEL_DIR,  # noqa: F821
                      sound=sound_for_day(now_cph().date()),  # noqa: F821 (xbe_reel.py) - a new sound every day
-                     template=reel_template_for(now_cph().date()))  # noqa: F821 - classic / punch take turns
+                     template=template)
     if not rr["ok"]:
         out["errors"] = rr["errors"]
         return out
@@ -1182,12 +1189,6 @@ def publish(content, slot, dry_run=False):
         if not res["ok"]:
             out["errors"] = res["errors"]
             return out
-        if SLOTS[slot].get("reel") and reel_template_for(now_cph().date()) == "punch":  # noqa: F821 (xbe_reel.py)
-            n_words = len(content["slides"][0]["text"].replace("*", " ").split())
-            if n_words > PUNCH_MAX_WORDS:  # noqa: F821
-                out["errors"] = [f"today's Reel is a punch Reel: {n_words} words - write ONE short line of at most "
-                                 f"{PUNCH_MAX_WORDS} words with the punchline first"]  # noqa: F821
-                return out
         want = SLOTS[slot]["images"]
         if len(res["files"]) != want:
             out["errors"] = [f"expected {want} image(s), got {len(res['files'])}"]

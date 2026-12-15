@@ -87,7 +87,44 @@ def ffmpeg_exe():
 
 # ---------------------------------------------------------------- layout (the renderer's own fitting)
 
-def reel_layout(text, style=None):
+def _punch_lines(words, cfg, font_key, draw, box_w, box_h):
+    """Punch line breaks: the highlighted phrase never splits over two lines, and no short word stands alone
+    ("NOBODY IS / COMING. / GET UP.", not "... GET / UP."). Largest size where such a break exists;
+    among those: fewest lines, then breaks after punctuation, then the most even line widths."""
+    n = len(words)
+    fallback = None
+    for size in range(cfg["max"], cfg["min"] - 1, -2):
+        font = _font(font_key, size)  # noqa: F821
+        lh = int(size * cfg["lh"])
+        widths = [draw.textlength(w, font=font) for w, _ in words]
+        space = draw.textlength(" ", font=font)
+        best = None
+        for mask in range(1 << (n - 1)):
+            cuts = [i + 1 for i in range(n - 1) if mask >> i & 1]
+            if any(words[c - 1][1] and words[c][1] for c in cuts):
+                continue  # would split the red phrase
+            bounds = [0] + cuts + [n]
+            lines = [words[a:b] for a, b in zip(bounds, bounds[1:])]
+            if len(lines) > cfg["max_lines"] or lh * len(lines) > box_h:
+                continue
+            lw = [sum(widths[a:b]) + space * (b - a - 1) for a, b in zip(bounds, bounds[1:])]
+            if max(lw) > box_w:
+                continue
+            punct = sum(1 for c in cuts if words[c - 1][0][-1] in ".,!?;:")
+            # a lone word: mid-sentence ("NOBODY" alone) or a short last word ("UP." alone)
+            lone = sum(1 for i, ln in enumerate(lines) if len(lines) > 1 and len(ln) == 1 and (
+                len(ln[0][0].strip(".,!?;:'\"")) <= 4 if i == len(lines) - 1 else ln[0][0][-1] not in ".,!?;:"))
+            score = (len(lines), -punct, lone, max(lw) - min(lw))
+            if best is None or score < best[0]:
+                best = (score, lines)
+        if best and best[0][2] == 0:
+            return size, font, best[1], lh
+        if best and fallback is None:
+            fallback = (size, font, best[1], lh)  # a smaller size may avoid a lone word mid-sentence
+    return fallback
+
+
+def reel_layout(text, style=None, template="classic"):
     cfg = dict(ROLE_DEFAULTS["quote"])  # noqa: F821 (renderer_inline.py)
     style = style or cfg["style"]
     if style != cfg["style"]:
@@ -97,7 +134,10 @@ def reel_layout(text, style=None):
     words = _tokens(text.upper() if cfg["upper"] else text)  # noqa: F821
     box_w = REEL_W - 2 * REEL_SAFE_X
     box_h = REEL_H - REEL_SAFE_TOP - REEL_SAFE_BOTTOM
-    fit = _fit(words, cfg, font_key, scratch, box_w, box_h)  # noqa: F821
+    fit = None
+    if template == "punch" and len(words) <= PUNCH_MAX_WORDS:
+        fit = _punch_lines(words, cfg, font_key, scratch, box_w, box_h)
+    fit = fit or _fit(words, cfg, font_key, scratch, box_w, box_h)  # noqa: F821
     if fit is None:
         return {"style": style, "error": "text does not fit at minimum readable size - shorten it"}
     size, font, lines, lh = fit
@@ -567,7 +607,7 @@ def render_reel(text, style=None, theme_name="dark", out_dir="/tmp/xbe_reel", se
     if theme is None:
         out["errors"] = [f"unknown theme {theme_name!r}"]
         return out
-    lay = reel_layout(text, style)
+    lay = reel_layout(text, style, template)
     errs = qc_reel_layout(lay)
     if errs:
         out["errors"] = errs

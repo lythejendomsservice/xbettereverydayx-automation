@@ -905,10 +905,14 @@ check("reel templates: classic until 18/12, then punch and classic take turns fr
 ns, calls, _ = load(reel_script(), now=dt.datetime(2026, 12, 19, 20, 4, tzinfo=CPH_WINTER), fake_reel=True)
 long_q = dict(EVENING, slides=[{"text": "one two three four five six seven eight nine ten eleven twelve *thirteen*"}])
 r = ns["publish"](long_q, "evening")
-check("punch day: a line over 12 words goes back to the writer (qc), nothing posted",
-      r["stage"] == "qc" and "punch" in r["errors"][0] and "INSTAGRAM_POST_IG_USER_MEDIA" not in [c[0] for c in calls], r)
+check("punch day: a line over 12 words falls back to classic and is still posted",
+      not r.get("errors") and ns.get("_last_template") == "classic" and "classic" in r.get("reel_template_note", "")
+      and "INSTAGRAM_POST_IG_USER_MEDIA" in [c[0] for c in calls], r)
 ns, calls, _ = load(reel_script(), now=dt.datetime(2026, 12, 19, 20, 4, tzinfo=CPH_WINTER), fake_reel=True)
 r = ns["publish"](dict(EVENING, slides=[{"text": "Comfort is the *slowest* way to lose."}]), "evening")
+lay = ns["reel_layout"]("Nobody is coming. *Get up.*", "sans", "punch")
+check("punch layout: the red phrase stays on one line and the last line is never one word",
+      lay["lines"] == ["NOBODY IS", "COMING.", "GET UP."], lay.get("lines"))
 check("punch day: a short line is rendered with the punch template", ns.get("_last_template") == "punch"
       and r.get("reel_template") == "punch", r)
 
