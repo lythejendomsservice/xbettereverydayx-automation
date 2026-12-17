@@ -80,6 +80,9 @@ REEL_STEPS_AFTER_IG = ("facebook", "pinterest", "youtube", "tiktok")
 # Simon 5/12-2026: the 07 quote and the 13 carousel go to YouTube too, as Shorts (the quote animated like the Reel,
 # the carousel as a slideshow). publish() saves what short() needs; short() runs in its own cell, once.
 SHORT_SLOTS = ("early", "midday")
+# YouTube's upload quota (Composio's shared project) resets at midnight Pacific = 09:00 Copenhagen. At 07:00 it is
+# often used up (429 RESOURCE_EXHAUSTED, 16-17/12-2026), so the 07:00 Short is uploaded by the 13:00 run instead.
+YT_QUOTA_RESET_HOUR = 10  # Copenhagen hour from which an upload is safe (09:00 + margin)
 SHORT_DIR = "/tmp/xbe_short"
 # AI is disclosed only where the platform requires it (Etsy, KDP) - Simon 28/11-2026. Our posts are code-rendered
 # text graphics, not realistic AI media, so pins, Shorts and TikToks carry no AI label.
@@ -1122,8 +1125,76 @@ def _save_short(slot, content, caption, files, dry_run=False):
     return "pending - run short()"
 
 
+def _short_upload(slot, st):
+    """Render one saved Short and upload it to YouTube at most once. Returns the "youtube" result."""
+    shutil.rmtree(SHORT_DIR, ignore_errors=True)
+    sound = sound_for_short(now_cph().date(), slot)  # noqa: F821 (xbe_reel.py)
+    if st.get("text") is None or slot == "midday":
+        rr = render_slideshow(st["files"], st.get("theme", "dark"), SHORT_DIR, sound=sound)  # noqa: F821
+    else:
+        rr = render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound)  # noqa: F821
+    if not rr["ok"]:
+        raise RuntimeError("; ".join(rr["errors"]))
+    vid = upload(rr["video"])
+    st["youtube"] = "started"  # a cut-off call must never lead to a second copy
+    _save_reel(st)
+    try:
+        st["youtube"] = _reel_youtube({"slot": slot, "caption": st["caption"],
+                                       "video": {"name": vid["name"], "s3key": vid["s3key"]}})
+    except Exception as ex:  # noqa: BLE001
+        st["youtube"] = f"FAILED: {ex}"
+    _save_reel(st)
+    return st["youtube"], rr
+
+
+def _early_from_instagram():
+    """The 07:00 post rebuilt from Instagram (the workbench may have lost the saved state since 07:00): its images
+    and its caption without the hashtag block. None when there is no 07:00 post today."""
+    today = now_cph().date()
+    post = next((m for m in fetch_media(10) if to_cph(parse_ts(m["timestamp"])).date() == today
+                 and slot_of(to_cph(parse_ts(m["timestamp"]))) == "early"), None)
+    if not post:
+        return None
+    v = _call("INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": post["id"], "fields": "id,media_type,media_url,children"},
+              IG_ACCOUNT)
+    ids = [c["id"] for c in _items(v.get("children"))] or [post["id"]]
+    d = _state_dir()
+    files = []
+    for i, mid in enumerate(ids):
+        url = v.get("media_url") if mid == post["id"] else _call(
+            "INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": mid, "fields": "id,media_url"}, IG_ACCOUNT).get("media_url")
+        data = requests.get(url, timeout=60).content
+        if len(data) < 1000:
+            raise RuntimeError(f"Instagram image {i + 1}: only {len(data)} bytes")
+        path = os.path.join(d, f"{_short_key('early')}_ig_{i}.jpg")
+        with open(path, "wb") as f:
+            f.write(data)
+        files.append(path)
+    lines = (post.get("caption") or "").rstrip().split("\n")
+    while lines and (not lines[-1].strip() or lines[-1].strip().startswith("#")):
+        lines.pop()
+    return {"key": _short_key("early"), "slot": "early", "caption": "\n".join(lines), "text": None, "style": None,
+            "theme": "dark", "files": files, "youtube": None, "from": "instagram"}
+
+
+def _early_catchup(out):
+    """13:00 run: upload the 07:00 Short that was held back for the quota (once)."""
+    st = _load_key(_short_key("early"))
+    if st and st.get("youtube") and st["youtube"] != "deferred":
+        return
+    try:
+        st = st or _early_from_instagram()
+        if not st:
+            out["warnings"].append("no 07:00 post today - no 07:00 Short to upload")
+            return
+        out["youtube_early"], _ = _short_upload("early", st)
+    except Exception as ex:  # noqa: BLE001
+        out["youtube_early"] = f"FAILED: {type(ex).__name__}: {ex}"
+
+
 def short(slot, dry_run=False):
-    """Step 3b (07 and 13): today's post as a YouTube Short - rendered, uploaded and posted at most once."""
+    """Step 3b (07 and 13): today's post as a YouTube Short - rendered, uploaded and posted at most once.
+    Before YT_QUOTA_RESET_HOUR the 07:00 Short is held back; the 13:00 run uploads it after its own."""
     out = {"slot": slot, "dry_run": dry_run, "ok": False, "stage": "short", "errors": [], "warnings": []}
     try:
         if slot not in SHORT_SLOTS:
@@ -1134,38 +1205,40 @@ def short(slot, dry_run=False):
             out["stage"] = "lost"
             out["errors"] = ["no post saved for a Short in this slot today - run publish() first"]
             return out
-        if st.get("youtube"):
+        if slot == "early" and not dry_run and now_cph().hour < YT_QUOTA_RESET_HOUR and st.get("youtube") in (None, "deferred"):
+            st["youtube"] = "deferred"
+            _save_reel(st)
+            out.update(ok=True, stage="done",
+                       youtube="deferred - the 13:00 run uploads it (YouTube's quota resets at 09:00)")
+            return out
+        if st.get("youtube") and st["youtube"] != "deferred":
             out.update(ok=str(st["youtube"]).startswith("ok"), stage="done", youtube=st["youtube"])
             if st["youtube"] == "started":
                 out["warnings"].append("an earlier upload was cut off - check YouTube by hand, not uploaded again")
-            return out
-        out["stage"] = "video"
-        shutil.rmtree(SHORT_DIR, ignore_errors=True)
-        sound = sound_for_short(now_cph().date(), slot)  # noqa: F821 (xbe_reel.py)
-        if slot == "midday":
-            rr = render_slideshow(st["files"], st["theme"], SHORT_DIR, sound=sound)  # noqa: F821
         else:
-            rr = render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound)  # noqa: F821
-        if not rr["ok"]:
-            out["errors"] = rr["errors"]
-            return out
-        out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
-        out["stage"] = "upload"
-        vid = upload(rr["video"])
-        out["video"] = vid["url"]
-        if dry_run:
-            out.update(ok=True, stage="dry_run_done", title=short_title(st["caption"]))
-            return out
-        out["stage"] = "youtube"
-        st["youtube"] = "started"  # a cut-off call must never lead to a second copy
-        _save_reel(st)
-        try:
-            st["youtube"] = _reel_youtube({"slot": slot, "caption": st["caption"],
-                                           "video": {"name": vid["name"], "s3key": vid["s3key"]}})
-        except Exception as ex:  # noqa: BLE001
-            st["youtube"] = f"FAILED: {ex}"
-        _save_reel(st)
-        out.update(ok=st["youtube"].startswith("ok"), stage="done", youtube=st["youtube"])
+            out["stage"] = "video"
+            if dry_run:
+                shutil.rmtree(SHORT_DIR, ignore_errors=True)
+                sound = sound_for_short(now_cph().date(), slot)  # noqa: F821
+                rr = (render_slideshow(st["files"], st["theme"], SHORT_DIR, sound=sound) if slot == "midday"  # noqa: F821
+                      else render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound))  # noqa: F821
+                if not rr["ok"]:
+                    out["errors"] = rr["errors"]
+                    return out
+                out["video"] = upload(rr["video"])["url"]
+                out.update(ok=True, stage="dry_run_done", title=short_title(st["caption"]),
+                           video_seconds=rr["duration"], sound=rr.get("sound"))
+                return out
+            out["stage"] = "youtube"
+            try:
+                yt, rr = _short_upload(slot, st)
+                out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
+            except Exception as ex:  # noqa: BLE001
+                out["errors"] = [str(ex)]
+                return out
+            out.update(ok=yt.startswith("ok"), stage="done", youtube=yt)
+        if slot == "midday" and not dry_run:
+            _early_catchup(out)
         return out
     except Exception as ex:  # noqa: BLE001
         out["errors"].append(f"{type(ex).__name__}: {ex}")

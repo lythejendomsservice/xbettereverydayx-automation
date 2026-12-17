@@ -639,13 +639,23 @@ ns, calls, _ = load({k: list(v) for k, v in s_sh.items()}, now=at(7, 5), fake_re
 r = ns["publish"](EARLY, "early")
 check("shorts: publish (early) saves the Short, does not upload it", r["short"].startswith("pending")
       and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls], r)
+r0 = ns["short"]("early")
+r0b = ns["short"]("early")
+check("shorts: at 07:05 the early Short waits for YouTube's quota reset (09:00) - nothing uploaded, no error",
+      r0["ok"] and r0["youtube"].startswith("deferred") and r0b["youtube"].startswith("deferred")
+      and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls], (r0, r0b))
+ns["now_cph"] = lambda: at(13, 5)
 r1 = ns["short"]("early")
 r2 = ns["short"]("early")
 yt = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]
-check("shorts: early Short on YouTube exactly once, public, #Shorts title, Reel animation", r1["ok"]
+check("shorts: after 10:00 the early Short goes on YouTube exactly once, public, #Shorts title, Reel animation", r1["ok"]
       and r1["youtube"] == "ok https://youtube.com/shorts/yt7" and r2["youtube"] == r1["youtube"] and len(yt) == 1
       and yt[0][1]["privacyStatus"] == "public" and yt[0][1]["title"].endswith("#Shorts")
       and ns["_last_sound"] == ns["sound_for_short"](at(7, 5).date(), "early"), (r1, r2))
+o = {"warnings": []}
+ns["_early_catchup"](o)
+check("shorts: the 13:00 catch-up skips an early Short that is already up", "youtube_early" not in o
+      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, o)
 check("shorts: evening needs none, no saved post -> lost", ns["short"]("evening")["youtube"].startswith("not needed")
       and load(now=at(13, 5))[0]["short"]("midday")["stage"] == "lost")
 st = ns["_load_key"](ns["_short_key"]("early"))
@@ -654,13 +664,20 @@ ns["_save_reel"](st)
 r3 = ns["short"]("early")
 check("shorts: a cut-off upload is never repeated", not r3["ok"] and r3["warnings"] and len(
       [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, r3)
-s_mid = dict(OK_SCRIPT, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt13"}}])
+EARLY_IG = {"id": "e1", "caption": "Proof beats motivation.\nShow up anyway.\nReady to stop waiting? Link in bio.\n\n"
+            "#motivation #xbettereverydayx", "timestamp": ts(2026, 11, 26, 7, 2), "media_type": "IMAGE",
+            "like_count": 0, "comments_count": 0, "permalink": "pe"}
+s_mid = dict(OK_SCRIPT, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt13"}}, {"video": {"id": "yt07"}}],
+             INSTAGRAM_GET_IG_USER_MEDIA=[{"data": MEDIA}, {"data": [EARLY_IG] + MEDIA}],
+             INSTAGRAM_GET_IG_MEDIA=OK_SCRIPT["INSTAGRAM_GET_IG_MEDIA"] + [
+                 {"id": "e1", "media_type": "IMAGE", "media_url": "https://cdn.example/e1.jpg"}])
 ns, calls, _ = load({k: list(v) for k, v in s_mid.items()}, now=at(13, 5), fake_reel=True)
 seen = {}
 
 
 def fake_slideshow(paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None, sound=None):
     seen.update(paths=list(paths), sound=sound)
+    seen.setdefault("all", []).append(list(paths))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "short.mp4"), "wb") as fh:
         fh.write(b"x" * 1000)
@@ -672,8 +689,15 @@ r = ns["publish"](MORNING, "midday")
 shutil.rmtree(ns["OUT_DIR"], ignore_errors=True)  # the Short must not depend on /tmp/xbe_out surviving
 r1 = ns["short"]("midday")
 check("shorts: midday carousel -> slideshow of the 3 kept slides -> YouTube once", r["ok"] and r1["ok"]
-      and len(seen["paths"]) == 3 and all(os.path.exists(x) for x in seen["paths"])
-      and [c[0] for c in calls].count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 1, (r, r1))
+      and len(seen["all"][0]) == 3 and all(os.path.exists(x) for x in seen["all"][0])
+      and r1["youtube"] == "ok https://youtube.com/shorts/yt13", (r, r1))
+check("shorts: the 13:00 run also uploads the deferred 07:00 Short (state lost -> rebuilt from Instagram)",
+      r1.get("youtube_early", "").startswith("ok") and [c[0] for c in calls].count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 2
+      and len(seen["paths"]) == 1 and any(c[0] == "INSTAGRAM_GET_IG_MEDIA" and "media_url" in c[1]["fields"]
+                                          for c in calls), (r1, [c[0] for c in calls]))
+ycap = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"][-1][1]
+check("shorts: the rebuilt 07:00 Short keeps the caption, drops the hashtags", "#motivation" not in ycap["description"]
+      and ycap["title"].startswith("Proof beats"), ycap)
 ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": MEDIA}]}, now=at(13, 5), fake_reel=True)
 ns["render_slideshow"] = fake_slideshow
 r = ns["publish"](MORNING, "midday", dry_run=True)

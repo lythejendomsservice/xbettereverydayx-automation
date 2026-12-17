@@ -111,6 +111,8 @@ print(json.dumps(short(SLOT), indent=1))
 ```
 If "youtube" starts with "FAILED", or "ok" is false, send ONE PushNotification "xBetterEverydayx {{SLOT}}:
 Instagram OK, YouTube Short failed" with the error. A Short failing never undoes the post.
+Before 10:00 "youtube" says "deferred": that is fine - the 13:00 run uploads the 07:00 Short. If "youtube_early"
+starts with "FAILED", send ONE PushNotification "xBetterEverydayx: the 07:00 YouTube Short failed" with the error.
 
 ## 4. Finish
 On success: no notification. Do not send emails.
