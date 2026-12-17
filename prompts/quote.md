@@ -17,11 +17,11 @@ loading lines - never call a function without them (the sandbox is shared with o
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "e2cdcf1feeebb2b4da2299cb1593a82adc304d1a"
+XBE_COMMIT = "c2b4876249e9d49f12a9b650e4025763b6d91a75"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
-             "scripts/xbe_pipeline.py": "2d400315d282e59a4548b5893c12cc7345ef18238a1d99c64409bae7b5decafe"}
+             "scripts/xbe_pipeline.py": "6f9e436ed5ebe6bb9b822bd4a926aabdca679c6829a9a91b8f88e55d3c9e6386"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -113,11 +113,11 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "e2cdcf1feeebb2b4da2299cb1593a82adc304d1a"
+XBE_COMMIT = "c2b4876249e9d49f12a9b650e4025763b6d91a75"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
-             "scripts/xbe_pipeline.py": "2d400315d282e59a4548b5893c12cc7345ef18238a1d99c64409bae7b5decafe"}
+             "scripts/xbe_pipeline.py": "6f9e436ed5ebe6bb9b822bd4a926aabdca679c6829a9a91b8f88e55d3c9e6386"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -151,11 +151,11 @@ Read r:
   "xBetterEverydayx <slot>: the Reel is not finished after 4 tries (<stage>)" and STOP:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "e2cdcf1feeebb2b4da2299cb1593a82adc304d1a"
+XBE_COMMIT = "c2b4876249e9d49f12a9b650e4025763b6d91a75"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
-             "scripts/xbe_pipeline.py": "2d400315d282e59a4548b5893c12cc7345ef18238a1d99c64409bae7b5decafe"}
+             "scripts/xbe_pipeline.py": "6f9e436ed5ebe6bb9b822bd4a926aabdca679c6829a9a91b8f88e55d3c9e6386"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -180,11 +180,11 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "e2cdcf1feeebb2b4da2299cb1593a82adc304d1a"
+XBE_COMMIT = "c2b4876249e9d49f12a9b650e4025763b6d91a75"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
-             "scripts/xbe_pipeline.py": "2d400315d282e59a4548b5893c12cc7345ef18238a1d99c64409bae7b5decafe"}
+             "scripts/xbe_pipeline.py": "6f9e436ed5ebe6bb9b822bd4a926aabdca679c6829a9a91b8f88e55d3c9e6386"}
 # Loaded fresh in EVERY cell: the workbench sandbox is shared with other jobs, which can overwrite names.
 for _p, _h in XBE_FILES.items():
     _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
@@ -196,6 +196,8 @@ print(json.dumps(short(SLOT), indent=1))
 ```
 If "youtube" starts with "FAILED", or "ok" is false, send ONE PushNotification "xBetterEverydayx <slot>:
 Instagram OK, YouTube Short failed" with the error. A Short failing never undoes the post.
+Before 10:00 "youtube" says "deferred": that is fine - the 13:00 run uploads the 07:00 Short. If "youtube_early"
+starts with "FAILED", send ONE PushNotification "xBetterEverydayx: the 07:00 YouTube Short failed" with the error.
 
 ## 4. Finish
 On success: no notification. Do not send emails.
