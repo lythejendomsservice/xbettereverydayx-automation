@@ -25,7 +25,9 @@ e-mailadresser eller produktfiler her.
 1. **Passiv indkomst, automatiseret** (Simon 28/11-2026): produkter der sælger uden hans tid. Trafik er
    flaskehalsen (få visninger pr. opslag), så sælg hvor køberne allerede søger: Etsy (printables), Amazon KDP
    (trykt bog) og Pinterest (pins der fører til Etsy). Instagram bygger brandet.
-2. **3 opslag om dagen** kører automatisk (07 citat, 13 karrusel, 20 Reel). Reels-testen evalueres 11/12-2026.
+2. **3 opslag om dagen** kører automatisk (07 citat, 13 karrusel, 20 Reel). Evalueret 11/12-2026: 3 om dagen
+   fortsætter. Fra 19/12 skifter aftenens Reel mellem "punch" og "classic" hver anden dag. Facebook får kun Reels
+   (15/12). Morgenens YouTube-Short uploades af kl. 13-kørslen (YouTube-kvoten nulstilles kl. 09).
 3. **Produktfabrik:** nye produkter i xBE-stilen, altid godkendt af Simon før udgivelse.
 4. **Appen** (alarm + disciplin) er parkeret, til der er tid og trafik. Planen ligger i Notion.
 

@@ -48,6 +48,10 @@ Since 5/12-2026 the 07:00 quote and the 13:00 carousel go to YouTube too: after 
 `short(slot)` once. The quote becomes a Short with the Reel's word-by-word animation, the carousel a slideshow of
 its three slides (the swipe label painted out, a dip to black between slides), each with its own original sound.
 `short()` uploads at most once - a cut-off upload is reported, never repeated.
+Since 17/12-2026 (c2b4876) the 07:00 Short waits: YouTube's upload quota (Composio's shared project) resets at 09:00
+Copenhagen time and was often used up at 07:00. Before 10:00 `short("early")` answers "deferred"; the 13:00 run's
+`short("midday")` then uploads its own Short and the 07:00 one (`youtube_early`). If the workbench lost the saved
+state since 07:00, the 07:00 Short is rebuilt from the Instagram post (its image(s) and caption without hashtags).
 
 Since 5/12-2026 every caption ends with one short call to action ending in "Link in bio." The bio link is the
 Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook gets the Linktree link (or the product
