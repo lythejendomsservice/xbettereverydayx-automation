@@ -31,7 +31,7 @@ print(json.dumps(R, default=str)[:60000])
   (Instagram) og "Abonnenter: N" (YouTube). Findes de ikke: "ingen sammenligning".
 
 ## 2. Analyse
-Opslagene: tre om dagen på Instagram og Facebook - kl. 07 citat (billede), kl. 13 karrusel, kl. 20 citat som
+Opslagene: tre om dagen på Instagram (Facebook får kun Reelen) - kl. 07 citat, kl. 13 karrusel, kl. 20 citat som
 Reel. Reelen går også til YouTube (Short) og TikTok (hver anden dag, Metricools gratisplan). Fra 5/12-2026 går
 kl. 07 og 13 også til YouTube som Shorts, og alle tekster slutter med "Link in bio" (Linktree). Pinterest får
 kl. 07-citatet, karrusellens første slide og én produktpin om dagen (linker til Etsy). Følgerne er ca. 1/3 USA
