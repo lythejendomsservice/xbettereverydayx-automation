@@ -1,6 +1,9 @@
 Du laver den ugentlige rapport for xBetterEverydayx til ejeren Simon: Instagram, Facebook, YouTube, TikTok,
 Pinterest og salg (Gumroad, Etsy, KDP). Kør uden at stille spørgsmål. Rapporten skrives på dansk. Du må KUN
-læse - aldrig poste, kommentere, slette eller ændre noget nogen steder.
+læse - aldrig poste, kommentere, slette eller ændre noget nogen steder. Eneste undtagelse: trin 4 skriver
+ugens regnskab ind i Notion-briefen.
+Facit er kroner netto til Simon. Følgere og visninger er kun mellemmål. Find flaskehalsen i tragten
+set → klikket → købt, og anbefal kun ét forsøg ad gangen.
 
 ## 0. Setup
 Indlæs workbench med ToolSearch: "select:mcp__Composio__COMPOSIO_REMOTE_WORKBENCH".
@@ -44,16 +47,23 @@ og 1/3 Asien/Australien.
 - Salg: Gumroad (antal, beløb, rabatkode, referrer), Etsy (salg og besøg; nævn regningsadvarsler tydeligt),
   KDP ("ukendt - tjek KDP-dashboardet", medmindre tallene findes).
 - Bot-kommentarer ("send me this post" o.l.) tæller ikke som ægte engagement.
-- KUN i rapporten søndag 20/12-2026 (test godkendt af Simon 11/12): kl. 07 kørte 12.-18/12 UDEN produkt-slutbillede,
-  kl. 13 med. Sammenlign Instagram-rækkevidde og -visninger for kl. 07 i testugen med kl. 13 i testugen og med kl. 07
-  før 8/12 (før slutbilledet kom på). Skriv tydeligt, at Simon fra 11/12 selv liker og kommenterer mere (rammer kl. 07
-  og 13 lige meget). Konkludér ærligt; små tal er små tal. Giv én anbefaling: slutbillede kl. 07 til eller fra.
+- Tragten pr. kanal (set → klikket → købt): Instagram (rækkevidde → klik på bio-linket, hvis tallet findes → salg),
+  YouTube (visninger → ? → salg), Pinterest (visninger → udgående klik → Etsy-salg), Etsy (besøg → ordrer),
+  Gumroad (salg), KDP (salg). Skriv "mangler" ved et led uden tal. Hvor falder flest fra? Det er flaskehalsen.
+- Sidste uges forsøg (står i sidste uges mail under "Ugens ene forsøg"): virkede det? Gentag, ret eller stop.
+  For lidt data: skriv "for lidt data", gæt ikke.
 - Vær ærlig: små tal er små tal. Opfind aldrig tal; mangler et tal, så skriv at det mangler.
 
 ## 3. Send rapporten
 GMAIL_SEND_EMAIL med account "gmail_ribbed-alpid": recipient_email "lythejendomsservice@gmail.com",
 include_signature false, is_html true, subject "[xBetterEverydayx] Ugerapport uge <ISO-ugenummer>".
 Indhold (kort, mobilvenligt, simpel HTML):
+0. Øverst "Ugens regnskab" (højst 8 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
+   Simons minutter (skøn, eller "ukendt") · Tragten (set → klikket → købt, samlet) · Virkede (med tal) ·
+   Virkede ikke (med tal) · Beslutning (gentag/ret/stop) · Ugens ene forsøg (hvad ændres, forventet effekt,
+   hvilket tal måles, slutdato og stopregel) · Næste krone (den ene ting der mest sandsynligt giver næste salg,
+   og hvem der gør den: rutinerne, xBE-samtalen eller Simon). Forsøg der koster penge, nye produkter, priser og
+   nye konti er kun forslag - Simon beslutter.
 1. Overblik: én tabel med en række pr. platform (opslag, visninger/rækkevidde, interaktioner, +/- mod sidste
    uge). Skriv "Følgere: N" (Instagram) og "Abonnenter: N" (YouTube) som tekst under tabellen.
 2. Salg denne uge.
@@ -66,3 +76,10 @@ Indhold (kort, mobilvenligt, simpel HTML):
    - ...
    XBE-LEARNINGS-END
 Send kun én mail. Fejler afsendelsen, send en PushNotification med fejlen i stedet.
+
+## 4. Ugens regnskab i Notion-briefen
+Indlæs Notion-værktøjerne med ToolSearch ("notion update page"). Indsæt de samme 8 linjer fra punkt 0 i siden
+"xBetterEverydayx – projektbrief" (id 4263594627d681b99cf1f59f58394cda) lige under overskriften "## Ugens regnskab"
+som en ny punktliste, der starter med "<b>Uge <ISO-ugenummer> (<dato>):</b>" - nyeste øverst, ændr intet andet. Erstat
+desuden teksten under "## Næste krone" med den nye næste krone (én linje). Mislykkes det, så skriv det i bunden af
+mailen; send ingen ekstra besked.

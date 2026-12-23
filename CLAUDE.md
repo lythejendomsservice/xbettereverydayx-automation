@@ -31,6 +31,19 @@ e-mailadresser eller produktfiler her.
 3. **Produktfabrik:** nye produkter i xBE-stilen, altid godkendt af Simon før udgivelse.
 4. **Appen** (alarm + disciplin) er parkeret, til der er tid og trafik. Planen ligger i Notion.
 
+## Tænk i kroner (Simon 23/12-2026)
+
+- **Facit er kroner netto til Simon.** Følgere og visninger er mellemmål. Spørg hver gang: bringer det her os
+  tættere på næste salg? Hvis nej, så parkér det.
+- **Find flaskehalsen i tragten set → klikket → købt, og ret kun den.** Få ser det → rækkevidde (søgeord, kanal,
+  tidspunkt). Mange ser, få klikker → krog, billede, titel. Mange klikker, ingen køber → produkt, pris, salgsside.
+- **Ét forsøg ad gangen**, med forventet effekt, målt tal, slutdato og stopregel skrevet før start. For lidt data =
+  "for lidt data", aldrig et gæt.
+- **Virker det, gøres det fast samme dag** (Notion-brief, denne fil og rutinernes prompt). Virker det ikke, så stop
+  og skriv lærdommen i én linje.
+- Ugerapporten (søndag) skriver "Ugens regnskab" og "Næste krone" i Notion-briefen. Tallene står kun dér, aldrig i
+  dette offentlige repo. Fælles regler: Notion-siden "Indtægtsmotoren – fælles regler".
+
 ## Faste regler
 
 - **Godkendelse:** produkter, priser, lanceringer, nye konti og alt der koster penge kræver Simons ja.
