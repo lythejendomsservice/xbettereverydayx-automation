@@ -58,12 +58,14 @@ og 1/3 Asien/Australien.
 GMAIL_SEND_EMAIL med account "gmail_ribbed-alpid": recipient_email "lythejendomsservice@gmail.com",
 include_signature false, is_html true, subject "[xBetterEverydayx] Ugerapport uge <ISO-ugenummer>".
 Indhold (kort, mobilvenligt, simpel HTML):
-0. Øverst "Ugens regnskab" (højst 8 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
+0. Øverst "Ugens regnskab" (højst 9 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
    Simons minutter (skøn, eller "ukendt") · Tragten (set → klikket → købt, samlet) · Virkede (med tal) ·
    Virkede ikke (med tal) · Beslutning (gentag/ret/stop) · Ugens ene forsøg (hvad ændres, forventet effekt,
    hvilket tal måles, slutdato og stopregel) · Næste krone (den ene ting der mest sandsynligt giver næste salg,
-   og hvem der gør den: rutinerne, xBE-samtalen eller Simon). Forsøg der koster penge, nye produkter, priser og
-   nye konti er kun forslag - Simon beslutter.
+   og hvem der gør den: rutinerne, xBE-samtalen eller Simon) · Før → efter (hvordan det var, hvordan det er nu,
+   med et link til hvert: fx to opslag, to titler eller to pins; ingen ændring i ugen: skriv det).
+   Forsøg der koster penge, nye produkter, priser, nye konti og sletning af opslag er kun forslag - Simon beslutter.
+   Kører sidste uges forsøg stadig (slutdatoen er ikke nået), så lad det køre og start intet nyt.
 1. Overblik: én tabel med en række pr. platform (opslag, visninger/rækkevidde, interaktioner, +/- mod sidste
    uge). Skriv "Følgere: N" (Instagram) og "Abonnenter: N" (YouTube) som tekst under tabellen.
 2. Salg denne uge.
@@ -75,11 +77,20 @@ Indhold (kort, mobilvenligt, simpel HTML):
    XBE-LEARNINGS-START
    - ...
    XBE-LEARNINGS-END
+   Er ugens ene forsøg noget opslagene kan gøre (krog, tema, format, tekst, søgeord), så skriv det som første
+   linje mellem markørerne - så starter det allerede i dag kl. 20.
 Send kun én mail. Fejler afsendelsen, send en PushNotification med fejlen i stedet.
 
 ## 4. Ugens regnskab i Notion-briefen
-Indlæs Notion-værktøjerne med ToolSearch ("notion update page"). Indsæt de samme 8 linjer fra punkt 0 i siden
+Indlæs Notion-værktøjerne med ToolSearch ("notion update page"). Indsæt de samme linjer fra punkt 0 i siden
 "xBetterEverydayx – projektbrief" (id 4263594627d681b99cf1f59f58394cda) lige under overskriften "## Ugens regnskab"
 som en ny punktliste, der starter med "<b>Uge <ISO-ugenummer> (<dato>):</b>" - nyeste øverst, ændr intet andet. Erstat
 desuden teksten under "## Næste krone" med den nye næste krone (én linje). Mislykkes det, så skriv det i bunden af
 mailen; send ingen ekstra besked.
+
+## 5. Forsøg som rutinerne ikke selv kan lave
+Kræver ugens ene forsøg en ændring i koden, tidspunkterne eller en rutines prompt (ikke kun opslagenes indhold),
+så find send_message-værktøjet til Claude Code Remote med ToolSearch ("send_message session") og send ÉN kort besked til xBE-samtalen
+(session_id "session_01LNYd3tkHSiZgAokWTH9JD3"): "Ugerapport uge N: ugens forsøg kræver <ændring>. Mål: <tal>,
+slutdato <dato>, stopregel <regel>." Ellers ingen besked. Kræver det penge eller Simons ja, så send ingen besked -
+det står allerede i mailen som forslag.
