@@ -55,8 +55,9 @@ og 1/3 Asien/Australien.
 - Andre i nichen: find 3 profiler i samme niche (disciplin/selvudvikling, især printables og citater på
   Instagram, Pinterest eller Etsy), som det tydeligt går godt for. Brug kun gratis, offentlige kilder (fx
   Composios websøgning eller offentlige profilsider), ingen betalte dataværktøjer. Svar på: "hvad gør de, som vi
-  ikke gør?" (krog, format, hyppighed, tilbud, søgeord, link i bio). Vælg ÉN ting, vi kan prøve på vores egen måde -
-  aldrig kopiere tekst, billeder eller design. Kan du ikke finde tal på dem, så skriv det.
+  ikke gør?" (format, længde, opbygning af krogen, emner, hvor tit og hvornår de slår op, hvordan de får kommentarer
+  og salg, link i bio). Følg gerne deres strategi helt (Simon 23/12), men én ting ad gangen. Selve indholdet er
+  vores eget: aldrig deres billeder, tekster, lyd, navn eller logo. Kan du ikke finde tal på dem, så skriv det.
 - Følgere: hvis Instagram-følgerne falder eller står stille trods 3 opslag om dagen, så giv dit bedste bud på hvorfor
   (fx bot-/inaktive konti der ryddes, emner, format, ingen grund til at følge). Peger tallene på det, så lad ugens
   ene forsøg handle om det. Start-tal: 424 følgere 28/11-2026.
@@ -66,7 +67,8 @@ og 1/3 Asien/Australien.
 GMAIL_SEND_EMAIL med account "gmail_ribbed-alpid": recipient_email "lythejendomsservice@gmail.com",
 include_signature false, is_html true, subject "[xBetterEverydayx] Ugerapport uge <ISO-ugenummer>".
 Indhold (kort, mobilvenligt, simpel HTML):
-0. Øverst "Ugens regnskab" (højst 9 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
+0. Øverst "Ugens regnskab" (højst 10 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
+   YouTube (visninger pr. dag, nye abonnenter, i alt; YouTube er der, vi bliver set mest) ·
    Simons minutter (skøn, eller "ukendt") · Tragten (set → klikket → købt, samlet) · Virkede (med tal) ·
    Virkede ikke (med tal) · Beslutning (gentag/ret/stop) · Ugens ene forsøg (hvad ændres, forventet effekt,
    hvilket tal måles, slutdato og stopregel; vælges blandt flaskehalsen, følgertallet og det, de 3 profiler gør) ·
