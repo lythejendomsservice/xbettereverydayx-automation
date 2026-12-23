@@ -52,6 +52,14 @@ og 1/3 Asien/Australien.
   Gumroad (salg), KDP (salg). Skriv "mangler" ved et led uden tal. Hvor falder flest fra? Det er flaskehalsen.
 - Sidste uges forsøg (står i sidste uges mail under "Ugens ene forsøg"): virkede det? Gentag, ret eller stop.
   For lidt data: skriv "for lidt data", gæt ikke.
+- Andre i nichen: find 3 profiler i samme niche (disciplin/selvudvikling, især printables og citater på
+  Instagram, Pinterest eller Etsy), som det tydeligt går godt for. Brug kun gratis, offentlige kilder (fx
+  Composios websøgning eller offentlige profilsider), ingen betalte dataværktøjer. Svar på: "hvad gør de, som vi
+  ikke gør?" (krog, format, hyppighed, tilbud, søgeord, link i bio). Vælg ÉN ting, vi kan prøve på vores egen måde -
+  aldrig kopiere tekst, billeder eller design. Kan du ikke finde tal på dem, så skriv det.
+- Følgere: hvis Instagram-følgerne falder eller står stille trods 3 opslag om dagen, så giv dit bedste bud på hvorfor
+  (fx bot-/inaktive konti der ryddes, emner, format, ingen grund til at følge). Peger tallene på det, så lad ugens
+  ene forsøg handle om det. Start-tal: 424 følgere 28/11-2026.
 - Vær ærlig: små tal er små tal. Opfind aldrig tal; mangler et tal, så skriv at det mangler.
 
 ## 3. Send rapporten
@@ -61,7 +69,8 @@ Indhold (kort, mobilvenligt, simpel HTML):
 0. Øverst "Ugens regnskab" (højst 9 linjer): Kroner (ugen og i alt siden start; 0 kr. skrives 0 kr.) ·
    Simons minutter (skøn, eller "ukendt") · Tragten (set → klikket → købt, samlet) · Virkede (med tal) ·
    Virkede ikke (med tal) · Beslutning (gentag/ret/stop) · Ugens ene forsøg (hvad ændres, forventet effekt,
-   hvilket tal måles, slutdato og stopregel) · Næste krone (den ene ting der mest sandsynligt giver næste salg,
+   hvilket tal måles, slutdato og stopregel; vælges blandt flaskehalsen, følgertallet og det, de 3 profiler gør) ·
+   Næste krone (den ene ting der mest sandsynligt giver næste salg,
    og hvem der gør den: rutinerne, xBE-samtalen eller Simon) · Før → efter (hvordan det var, hvordan det er nu,
    med et link til hvert: fx to opslag, to titler eller to pins; ingen ændring i ugen: skriv det).
    Forsøg der koster penge, nye produkter, priser, nye konti og sletning af opslag er kun forslag - Simon beslutter.
@@ -69,7 +78,8 @@ Indhold (kort, mobilvenligt, simpel HTML):
 1. Overblik: én tabel med en række pr. platform (opslag, visninger/rækkevidde, interaktioner, +/- mod sidste
    uge). Skriv "Følgere: N" (Instagram) og "Abonnenter: N" (YouTube) som tekst under tabellen.
 2. Salg denne uge.
-3. Bedst og dårligst pr. platform (med links) og hvorfor.
+3. Bedst og dårligst pr. platform (med links) og hvorfor. Derefter "Andre i nichen": de 3 profiler (navn + link),
+   hvad de gør som vi ikke gør, og den ene ting vi prøver.
 4. Hvad virker på tværs (platform, tidspunkt, format, tema).
 5. 3-5 konkrete anbefalinger til opslag og produkter (priser kun som forslag - Simon beslutter).
 6. Til sidst, ordret med disse to markører på hver sin linje, 3-6 korte linjer på ENGELSK til næste uges
