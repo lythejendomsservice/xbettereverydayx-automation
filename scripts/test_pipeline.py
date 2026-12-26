@@ -14,6 +14,7 @@ import types
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CPH_WINTER = dt.timezone(dt.timedelta(hours=1))
 FAILED = []
+FEED = {"xml": None}
 
 
 def check(name, cond, detail=""):
@@ -64,6 +65,10 @@ def load(script=None, now=None, fake_reel=False, fb_images=True):
 
     def fake_get(url, **kw):
         r = FakeResp(url.replace("backend.composio.dev/api/v3/sl", "temp.r2.cloudflarestorage.com"))
+        if "feeds/videos.xml" in url and FEED.get("xml") is not None:  # the channel's public feed
+            r.content = FEED["xml"].encode()
+        if "cdn.example/reel" in url:  # an Instagram Reel video
+            r.content = b"v" * 20000
         if "/assets/pins/" in url:  # product pins: the real file from this checkout
             r.content = open(os.path.join(ROOT, "assets", "pins", url.rsplit("/", 1)[1]), "rb").read()
         return r
@@ -451,6 +456,56 @@ r = ns["publish"](EVENING, "evening")
 names = [c[0] for c in calls]
 check("reel publish error + Reel found: no retry", r["ok"] and names.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1
       and any("went out" in w for w in r["warnings"]), (r, names))
+
+# YouTube upload fails in the evening (shared quota used up, 22-25/12-2026) -> deferred, no push-worthy FAILED
+s = reel_script(**{"YOUTUBE_MULTIPART_UPLOAD_VIDEO": [RuntimeError("quotaExceeded")]})
+ns, calls, _ = load(s, now=at(20, 4), fake_reel=True)
+r = ns["publish"](EVENING, "evening")
+check("reel YouTube fails: IG ok, YouTube deferred to tomorrow 13:00 (not FAILED), TikTok still runs",
+      r["ok"] and r["stage"] == "done" and r["youtube"].startswith("deferred") and "quotaExceeded" in r["youtube"]
+      and r["tiktok"].startswith("ok"), r)
+
+# 13:00 catch-up: evening Reels missing on YouTube are uploaded from Instagram, oldest first, feed checked first
+FEED["xml"] = ("<feed><title>x</title><entry><title>Already up there. #Shorts</title>"
+               "<published>2026-11-23T20:00:00+00:00</published></entry>"
+               "<entry><title>Some other title</title><published>2026-11-21T11:57:00+00:00</published></entry></feed>")
+R_UP = {"id": "r1", "media_type": "VIDEO", "timestamp": ts(2026, 11, 23, 19, 56), "caption": "Already up there.\n\n#x"}
+R_MISS1 = {"id": "r2", "media_type": "VIDEO", "timestamp": ts(2026, 11, 24, 19, 56),
+           "caption": "Some people only call when they need you.\nSave this.\nLink in bio.\n\n#selfrespect #xbe"}
+R_MISS2 = {"id": "r3", "media_type": "VIDEO", "timestamp": ts(2026, 11, 25, 19, 57), "caption": "Second missing one.\n\n#a"}
+R_MISS3 = {"id": "r4", "media_type": "VIDEO", "timestamp": ts(2026, 11, 22, 19, 57), "caption": "Too old before start.\n\n#a"}
+R_IMG = {"id": "i1", "media_type": "IMAGE", "timestamp": ts(2026, 11, 25, 6, 56), "caption": "A morning post.\n\n#a"}
+ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": [R_UP, R_MISS1, R_MISS2, R_MISS3, R_IMG]}],
+                     "INSTAGRAM_GET_IG_MEDIA": [{"id": "r", "media_url": "https://cdn.example/reel.mp4"}],
+                     "YOUTUBE_MULTIPART_UPLOAD_VIDEO": [{"video": {"id": "c1"}}, {"video": {"id": "c2"}}]},
+                    now=at(13, 6))
+ns["REEL_CATCHUP_FROM"] = dt.date(2026, 11, 23)
+o = {"warnings": []}
+ns["_reel_catchup"](o, *ns["_yt_titles"]())
+yts = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]
+check("catch-up: 2 missing evening Reels uploaded oldest first; the one on YouTube, the old one and images skipped",
+      o.get("youtube_reels") == ["24/11: ok https://youtube.com/shorts/c1", "25/11: ok https://youtube.com/shorts/c2"]
+      and len(yts) == 2 and yts[0][1]["title"].startswith("Some people only call")
+      and "#selfrespect" not in yts[0][1]["description"] and "Link on our channel page." in yts[0][1]["description"], o)
+o2 = {"warnings": []}
+ttl, since = ns["_yt_titles"]()
+ns["_reel_catchup"](o2, {ns["_norm_title"](y[1]["title"]) for y in yts} | ttl, since)
+check("catch-up: nothing is uploaded twice", "youtube_reels" not in o2
+      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 2, o2)
+ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": [R_MISS1, R_MISS2]}],
+                     "INSTAGRAM_GET_IG_MEDIA": [{"id": "r", "media_url": "https://cdn.example/reel.mp4"}],
+                     "YOUTUBE_MULTIPART_UPLOAD_VIDEO": [RuntimeError("quotaExceeded")]}, now=at(13, 6))
+ns["REEL_CATCHUP_FROM"] = dt.date(2026, 11, 23)
+o3 = {"warnings": []}
+ns["_reel_catchup"](o3, set(), dt.datetime(2026, 11, 20, tzinfo=dt.timezone.utc))
+check("catch-up: a failed upload stops the catch-up for today (quota) - one attempt only",
+      len(o3["youtube_reels"]) == 1 and o3["youtube_reels"][0].startswith("24/11: FAILED")
+      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, o3)
+o4 = {"warnings": []}
+ns["_reel_catchup"](o4, set(), dt.datetime(2026, 11, 25, 12, 0, tzinfo=dt.timezone.utc))
+check("catch-up: a Reel older than the feed reaches is never uploaded (the feed cannot prove it is missing)",
+      len(o4.get("youtube_reels", [])) == 1 and o4["youtube_reels"][0].startswith("25/11"), o4)
+FEED["xml"] = None
 
 # Facebook video fails and nothing appeared -> FAILED, no second copy
 s = reel_script(**{"FACEBOOK_CREATE_VIDEO_POST": [RuntimeError("upload failed")], "FACEBOOK_GET_PAGE_POSTS": [{"data": []}]})

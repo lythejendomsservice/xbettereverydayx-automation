@@ -52,6 +52,10 @@ Since 17/12-2026 (c2b4876) the 07:00 Short waits: YouTube's upload quota (Compos
 Copenhagen time and was often used up at 07:00. Before 10:00 `short("early")` answers "deferred"; the 13:00 run's
 `short("midday")` then uploads its own Short and the 07:00 one (`youtube_early`). If the workbench lost the saved
 state since 07:00, the 07:00 Short is rebuilt from the Instagram post (its image(s) and caption without hashtags).
+Since 26/12-2026 the evening Reel works the same way: the shared quota is often used up again by 20:00 (the Reels of
+22, 23 and 25/12 never reached YouTube), so a failed evening upload is "deferred". The next 13:00 run checks the
+channel's public feed (no quota) and uploads up to two missing evening Reels from the last days from Instagram, oldest
+first; a Reel whose title is in the feed, or that is older than the feed reaches, is never uploaded.
 
 Since 5/12-2026 every caption ends with one short call to action ending in "Link in bio." The bio link is the
 Linktree (https://linktr.ee/xBetterEverydayx: Etsy, Gumroad, Amazon). Facebook gets the Linktree link (or the product
