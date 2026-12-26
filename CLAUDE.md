@@ -62,6 +62,9 @@ e-mailadresser eller produktfiler her.
   og opdatér rutinernes prompt. `python scripts/test_pipeline.py` skal bestå før push.
 - **Besked til Simon** kun når der er brug for ham (godkendelse, salg, fejl). Ingen støj.
 - **Én ting ad gangen.** Nye idéer på parkeringslisten. Opfind aldrig tal, salg eller resultater.
+- **Ærlig mening (Simon 26/12-2026):** vurdér en idé kort og én gang, før arbejdet går i gang: hvad du mener,
+  tallet eller grunden, og hvad du ville gøre i stedet. Har han ret, så sig det og hvorfor. Ingen opfundne
+  indvendinger og ingen ros for at behage. Vælger han noget andet, er det hans valg, og så gøres det ordentligt.
 
 ## Arbejdsdeling
 
