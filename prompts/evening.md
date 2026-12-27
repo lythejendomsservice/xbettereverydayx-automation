@@ -67,7 +67,9 @@ mortality, ambition, comfort zones, life lessons, boundaries, mental strength, a
 character, consistency. Emotional depth, truth, relatability. Default style serif; use
 "style":"sans" only for a hard-hitting, punchy line.
 The evening quote is posted as a Reel: the code shows it word by word over original background sound
-(6-13 seconds) and holds it at the end. Write it so it builds to its last words; 8-20 words works best.
+(6-13 seconds) and holds it at the end. Write it so it builds to its last words. Test 28/12-2026 to
+10/1-2027: every evening quote is AT MOST 12 words (8-12 works best) - on classic days too (short lines reached
+most people in December).
 If step 1 shows "reel_template": "punch" (every other day from Dec 19), today's Reel lands the whole line in the
 first second instead: write ONE short line of at most 12 words with the punchline up front (5-10 words works
 best). A longer line still posts, but as the classic Reel that night.
