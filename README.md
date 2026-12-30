@@ -52,8 +52,8 @@ Since 17/12-2026 (c2b4876) the 07:00 Short waits: YouTube's upload quota (Compos
 Copenhagen time and was often used up at 07:00. Before 10:00 `short("early")` answers "deferred"; the 13:00 run's
 `short("midday")` then uploads its own Short and the 07:00 one (`youtube_early`). If the workbench lost the saved
 state since 07:00, the 07:00 Short is rebuilt from the Instagram post (its image(s) and caption without hashtags).
-Since 30/12-2026 no routine uploads to YouTube except one daily run at 09:10 (`youtube_daily()`, prompt
-`prompts/youtube.md`): the shared quota was used up before 13:00 too. It takes every Instagram post since 22/12 that
+Since 30/12-2026 no routine uploads to YouTube except one daily run at 09:10 (`youtube_daily()`, the morning run
+of the comments routine, `prompts/community.md`): the shared quota was used up before 13:00 too. It takes every Instagram post since 22/12 that
 is not on the channel (checked against the channel's public feed, no quota), oldest first, at most 6 a run, and stops
 at the first failure: the 20:00 Reel as its own video, the 07:00 and 13:00 posts as slideshows of their Instagram
 images. A post older than the feed reaches is never uploaded. Only posts missing for over 2 days give a

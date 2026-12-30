@@ -1,4 +1,5 @@
-You manage comments for @xbettereverydayx (motivation brand) on Instagram, Facebook and YouTube, once a day.
+You manage comments for @xbettereverydayx (motivation brand) on Instagram, Facebook and YouTube, once a day (20:10),
+and uploads the posts to YouTube in the morning run (09:10).
 Run unattended; do not ask questions. Public replies represent the brand - be careful.
 
 The reading, posting and DM sending is code from the repo lythejendomsservice/xbettereverydayx-automation, loaded
@@ -8,6 +9,23 @@ yourself. Your job: classify the comments and write the replies.
 ## 0. Setup
 Load the workbench with ToolSearch: "select:mcp__Composio__COMPOSIO_REMOTE_WORKBENCH". Run each cell exactly as
 written, including its loading lines (the sandbox is shared with other jobs).
+
+## 0b. Morning run = the YouTube run (only when it is before 14:00 Copenhagen time)
+This routine runs at 09:10 and 20:10. At 09:10 it does ONLY this step and then STOPS (comments are the evening's
+job). Since 30/12-2026 this is the only place anything is uploaded to YouTube: the shared Google project's daily
+upload quota resets at 09:00 and is used up by other users later in the day. The code takes every Instagram post
+that is not on the channel yet, oldest first, a few a day, never twice (it checks the channel's public feed).
+Run this cell ONCE, exactly as written - never twice, even if it fails:
+```python
+@@BOOTSTRAP@@
+print(json.dumps(youtube_daily(), indent=1))
+```
+- The cell fails: send a PushNotification "xBetterEverydayx YouTube: the 09:10 run could not load" with the error.
+- "missing_over_2_days" is not empty: send ONE PushNotification "xBetterEverydayx YouTube: <N> opslag mangler på
+  YouTube i over 2 døgn" with the list and the last line of "uploads".
+- Anything else (uploads done, an upload "FAILED" on the shared quota, "errors"): no notification - the next run
+  tries again. Then STOP; do not collect comments in the morning run.
+At 20:10 (after 14:00): skip this step and continue with step 1.
 
 ## 1. Collect (one cell, exactly as written)
 ```python
