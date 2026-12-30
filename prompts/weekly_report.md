@@ -13,7 +13,7 @@ Koden er fra repoet lythejendomsservice/xbettereverydayx-automation, hentet ved 
 med SHA-256. Kør kun den kode.
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "df6ad05120c163acc65608151eeeba6129921474"
+XBE_COMMIT = "77506af48fceea54401817f0fdfef02204785a57"
 _p, _h = "scripts/xbe_report.py", "e94b63dd56b232753df524be3ce2d3ae63647647c548638af3eaa299598cbf99"
 _b = urllib.request.urlopen("https://raw.githubusercontent.com/lythejendomsservice/xbettereverydayx-automation/" + XBE_COMMIT + "/" + _p, timeout=60).read()
 if hashlib.sha256(_b).hexdigest() != _h:
