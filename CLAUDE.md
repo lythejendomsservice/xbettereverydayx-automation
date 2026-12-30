@@ -27,7 +27,8 @@ e-mailadresser eller produktfiler her.
    (trykt bog) og Pinterest (pins der fører til Etsy). Instagram bygger brandet.
 2. **3 opslag om dagen** kører automatisk (07 citat, 13 karrusel, 20 Reel). Evalueret 11/12-2026: 3 om dagen
    fortsætter. Fra 19/12 skifter aftenens Reel mellem "punch" og "classic" hver anden dag. Facebook får kun Reels
-   (15/12). Morgenens YouTube-Short uploades af kl. 13-kørslen (YouTube-kvoten nulstilles kl. 09).
+   (15/12). YouTube: kun én kørsel kl. 09.10 uploader (30/12), fordi den fælles YouTube-kvote
+   nulstilles kl. 09 og ellers bliver brugt op. Varig løsning: eget Google-projekt (kræver Simon).
 3. **Produktfabrik:** nye produkter i xBE-stilen, altid godkendt af Simon før udgivelse.
 4. **Appen** (alarm + disciplin) er parkeret, til der er tid og trafik. Planen ligger i Notion.
 
@@ -62,6 +63,8 @@ e-mailadresser eller produktfiler her.
   og opdatér rutinernes prompt. `python scripts/test_pipeline.py` skal bestå før push.
 - **Besked til Simon** kun når der er brug for ham (godkendelse, salg, fejl). Ingen støj.
 - **Én ting ad gangen.** Nye idéer på parkeringslisten. Opfind aldrig tal, salg eller resultater.
+- **Samme fejl to gange i træk** (Simon 30/12-2026): find årsagen, ret den, hent det manglende ind, og skriv én
+  linje om, hvad vi lærte (i Notion-briefen). Vent ikke på, at Simon opdager det.
 - **Ærlig mening (Simon 26/12-2026):** vurdér en idé kort og én gang, før arbejdet går i gang: hvad du mener,
   tallet eller grunden, og hvad du ville gøre i stedet. Har han ret, så sig det og hvorfor. Ingen opfundne
   indvendinger og ingen ros for at behage. Vælger han noget andet, er det hans valg, og så gøres det ordentligt.

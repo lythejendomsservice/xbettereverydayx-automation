@@ -81,16 +81,19 @@ REEL_STEPS_AFTER_IG = ("facebook", "pinterest", "youtube", "tiktok")
 # Simon 5/12-2026: the 07 quote and the 13 carousel go to YouTube too, as Shorts (the quote animated like the Reel,
 # the carousel as a slideshow). publish() saves what short() needs; short() runs in its own cell, once.
 SHORT_SLOTS = ("early", "midday")
-# YouTube's upload quota (Composio's shared project) resets at midnight Pacific = 09:00 Copenhagen. At 07:00 it is
-# often used up (429 RESOURCE_EXHAUSTED, 16-17/12-2026), so the 07:00 Short is uploaded by the 13:00 run instead.
-YT_QUOTA_RESET_HOUR = 10  # Copenhagen hour from which an upload is safe (09:00 + margin)
-# The shared quota is often used up again by the evening (22, 23 and 25/12-2026: the 20:00 Reel never reached
-# YouTube). A failed evening upload is "deferred": the next 13:00 run uploads it from the Instagram Reel, at most
-# REEL_CATCHUP_MAX a run, and never when the channel's public feed already has a video with that title.
+# YouTube (Simon 30/12-2026: "solve it once and for all"). The uploads go through Composio's shared Google project,
+# whose daily upload quota (reset at midnight Pacific = 09:00 Copenhagen) was used up at 07:00, then by the evening
+# (22-25/12) and finally before 13:00 (29-30/12). So NO run uploads to YouTube any more except one daily run at
+# 09:10: youtube_daily() takes every Instagram post since YT_DAILY_FROM that is not on the channel yet (checked
+# against the channel's public feed, which costs no quota), oldest first, at most YT_DAILY_MAX a run, and stops at
+# the first failure. The 07:00 and 13:00 posts become slideshows of their Instagram images, the 20:00 Reel is the
+# Instagram video itself. Lasting fix (needs Simon): our own Google project with its own quota.
+YT_ONLY_DAILY = True
+YT_DAILY_MAX = 6
+YT_DAILY_FROM = _dt.date(2026, 12, 22)
+YT_MISSING_ALERT_HOURS = 48  # push only when a post has been missing on YouTube this long
 YT_CHANNEL_ID = "UCIESZZxbsjDJnseIhfswVaQ"
-REEL_CATCHUP_FROM = _dt.date(2026, 12, 22)
-REEL_CATCHUP_DAYS = 5
-REEL_CATCHUP_MAX = 2
+YT_DEFERRED = "deferred - the 09:10 YouTube run uploads it"
 SHORT_DIR = "/tmp/xbe_short"
 # AI is disclosed only where the platform requires it (Etsy, KDP) - Simon 28/11-2026. Our posts are code-rendered
 # text graphics, not realistic AI media, so pins, Shorts and TikToks carry no AI label.
@@ -926,8 +929,6 @@ def _reel_continue(st, out, t0):
                 st[step] = REEL_STEP_FUNCS[step](st)
             except Exception as ex:  # noqa: BLE001
                 st[step] = f"FAILED: {ex}"
-            if step == "youtube" and str(st[step]).startswith("FAILED"):
-                st[step] = "deferred - the 13:00 run uploads it tomorrow (" + str(st[step])[:160] + ")"
             _save_reel(st)
         out[step] = st[step]
     out["stage"] = "done"
@@ -1015,8 +1016,12 @@ def _reel_tiktok(st):
     return f"ok scheduled {when:%H:%M} (Metricool {post.get('id')})"
 
 
+def _reel_youtube_step(st):
+    return YT_DEFERRED if YT_ONLY_DAILY else _reel_youtube(st)
+
+
 REEL_STEP_FUNCS = {"facebook": _publish_facebook_video, "pinterest": _reel_pinterest,
-                   "youtube": _reel_youtube, "tiktok": _reel_tiktok}
+                   "youtube": _reel_youtube_step, "tiktok": _reel_tiktok}
 
 
 def _publish_reel(content, slot, caption, out, dry_run, t0, ig_text=None):
@@ -1157,36 +1162,6 @@ def _short_upload(slot, st):
     return st["youtube"], rr
 
 
-def _early_from_instagram():
-    """The 07:00 post rebuilt from Instagram (the workbench may have lost the saved state since 07:00): its images
-    and its caption without the hashtag block. None when there is no 07:00 post today."""
-    today = now_cph().date()
-    post = next((m for m in fetch_media(10) if to_cph(parse_ts(m["timestamp"])).date() == today
-                 and slot_of(to_cph(parse_ts(m["timestamp"]))) == "early"), None)
-    if not post:
-        return None
-    v = _call("INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": post["id"], "fields": "id,media_type,media_url,children"},
-              IG_ACCOUNT)
-    ids = [c["id"] for c in _items(v.get("children"))] or [post["id"]]
-    d = _state_dir()
-    files = []
-    for i, mid in enumerate(ids):
-        url = v.get("media_url") if mid == post["id"] else _call(
-            "INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": mid, "fields": "id,media_url"}, IG_ACCOUNT).get("media_url")
-        data = requests.get(url, timeout=60).content
-        if len(data) < 1000:
-            raise RuntimeError(f"Instagram image {i + 1}: only {len(data)} bytes")
-        path = os.path.join(d, f"{_short_key('early')}_ig_{i}.jpg")
-        with open(path, "wb") as f:
-            f.write(data)
-        files.append(path)
-    lines = (post.get("caption") or "").rstrip().split("\n")
-    while lines and (not lines[-1].strip() or lines[-1].strip().startswith("#")):
-        lines.pop()
-    return {"key": _short_key("early"), "slot": "early", "caption": "\n".join(lines), "text": None, "style": None,
-            "theme": "dark", "files": files, "youtube": None, "from": "instagram"}
-
-
 def _norm_title(t):
     t = re.sub(r"#shorts", "", (t or "").lower())
     return re.sub(r"[^a-z0-9]+", "", t)[:50]
@@ -1212,65 +1187,9 @@ def _caption_from_ig(caption):
     return "\n".join(lines)
 
 
-def _reel_catchup(out, on_youtube, feed_since=None):
-    """13:00 run: upload up to REEL_CATCHUP_MAX evening Reels from the last days that never reached YouTube, taken
-    from Instagram (the workbench forgets its files), oldest first. A Reel whose title is in the feed is skipped."""
-    today = now_cph().date()
-    done = []
-    for m in sorted(fetch_media(25), key=lambda m: m["timestamp"]):
-        t = to_cph(parse_ts(m["timestamp"]))
-        if m.get("media_type") != "VIDEO" or slot_of(t) != "evening" or not (
-                REEL_CATCHUP_FROM <= t.date() < today and (today - t.date()).days <= REEL_CATCHUP_DAYS):
-            continue
-        if feed_since is None or parse_ts(m["timestamp"]) <= feed_since:
-            continue  # older than the feed reaches - it could be on YouTube already
-        caption = _caption_from_ig(m.get("caption"))
-        if _norm_title(short_title(caption)) in on_youtube:
-            continue
-        if len(done) >= REEL_CATCHUP_MAX:
-            break
-        try:
-            v = _call("INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": m["id"], "fields": "id,media_url"}, IG_ACCOUNT)
-            data = requests.get(v.get("media_url"), timeout=120).content
-            if len(data) < 10000:
-                raise RuntimeError(f"Instagram video: only {len(data)} bytes")
-            os.makedirs(SHORT_DIR, exist_ok=True)
-            path = os.path.join(SHORT_DIR, f"reel_{t:%Y%m%d}.mp4")
-            with open(path, "wb") as f:
-                f.write(data)
-            vid = upload(path)
-            res = _reel_youtube({"slot": "evening", "caption": caption,
-                                 "video": {"name": vid["name"], "s3key": vid["s3key"]}})
-        except Exception as ex:  # noqa: BLE001
-            res = f"FAILED: {type(ex).__name__}: {ex}"
-        done.append(f"{t:%d/%m}: {res}")
-        on_youtube.add(_norm_title(short_title(caption)))
-        if res.startswith("FAILED"):
-            break  # quota or other trouble - try again tomorrow
-    if done:
-        out["youtube_reels"] = done
-
-
-def _early_catchup(out):
-    """13:00 run: upload the 07:00 Short that was held back for the quota (once)."""
-    st = _load_key(_short_key("early"))
-    if st and st.get("youtube") and st["youtube"] != "deferred":
-        return
-    try:
-        st = st or _early_from_instagram()
-        if not st:
-            out["warnings"].append("no 07:00 post today - no 07:00 Short to upload")
-            return
-        if st.get("from") == "instagram" and _norm_title(short_title(st["caption"])) in out.get("_on_youtube", set()):
-            return  # already on YouTube
-        out["youtube_early"], _ = _short_upload("early", st)
-    except Exception as ex:  # noqa: BLE001
-        out["youtube_early"] = f"FAILED: {type(ex).__name__}: {ex}"
-
-
 def short(slot, dry_run=False):
-    """Step 3b (07 and 13): today's post as a YouTube Short - rendered, uploaded and posted at most once.
-    Before YT_QUOTA_RESET_HOUR the 07:00 Short is held back; the 13:00 run uploads it after its own."""
+    """Step 3b (07 and 13): since 30/12-2026 only a dry run renders the Short; a real run leaves the upload to the
+    09:10 run (youtube_daily), which builds it from the Instagram post."""
     out = {"slot": slot, "dry_run": dry_run, "ok": False, "stage": "short", "errors": [], "warnings": []}
     try:
         if slot not in SHORT_SLOTS:
@@ -1281,51 +1200,113 @@ def short(slot, dry_run=False):
             out["stage"] = "lost"
             out["errors"] = ["no post saved for a Short in this slot today - run publish() first"]
             return out
-        if slot == "early" and not dry_run and now_cph().hour < YT_QUOTA_RESET_HOUR and st.get("youtube") in (None, "deferred"):
-            st["youtube"] = "deferred"
-            _save_reel(st)
-            out.update(ok=True, stage="done",
-                       youtube="deferred - the 13:00 run uploads it (YouTube's quota resets at 09:00)")
+        if not dry_run and YT_ONLY_DAILY:
+            out.update(ok=True, stage="done", youtube=YT_DEFERRED)
             return out
         if st.get("youtube") and st["youtube"] != "deferred":
             out.update(ok=str(st["youtube"]).startswith("ok"), stage="done", youtube=st["youtube"])
             if st["youtube"] == "started":
                 out["warnings"].append("an earlier upload was cut off - check YouTube by hand, not uploaded again")
-        else:
-            out["stage"] = "video"
+            return out
+        out["stage"] = "video"
+        if dry_run:
+            shutil.rmtree(SHORT_DIR, ignore_errors=True)
+            sound = sound_for_short(now_cph().date(), slot)  # noqa: F821
+            rr = (render_slideshow(st["files"], st["theme"], SHORT_DIR, sound=sound) if slot == "midday"  # noqa: F821
+                  else render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound))  # noqa: F821
+            if not rr["ok"]:
+                out["errors"] = rr["errors"]
+                return out
+            out["video"] = upload(rr["video"])["url"]
+            out.update(ok=True, stage="dry_run_done", title=short_title(st["caption"]),
+                       video_seconds=rr["duration"], sound=rr.get("sound"))
+            return out
+        out["stage"] = "youtube"
+        yt, rr = _short_upload(slot, st)
+        out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
+        out.update(ok=yt.startswith("ok"), stage="done", youtube=yt)
+        return out
+    except Exception as ex:  # noqa: BLE001
+        out["errors"].append(f"{type(ex).__name__}: {ex}")
+        return out
+
+
+def _ig_download(url, path, min_bytes):
+    data = requests.get(url, timeout=120).content
+    if len(data) < min_bytes:
+        raise RuntimeError(f"Instagram file: only {len(data)} bytes")
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
+
+
+def _yt_video_from_ig(m, t, slot):
+    """The YouTube video for one Instagram post: the Reel's own video, or a slideshow of the post's images."""
+    d = os.path.join(SHORT_DIR, f"ig_{m['id']}")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d, exist_ok=True)
+    v = _call("INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": m["id"], "fields": "id,media_type,media_url,children"},
+              IG_ACCOUNT)
+    if m.get("media_type") == "VIDEO":
+        return _ig_download(v.get("media_url"), os.path.join(d, "reel.mp4"), 10000)
+    ids = [c["id"] for c in _items(v.get("children"))] or [m["id"]]
+    files = []
+    for i, mid in enumerate(ids):
+        url = v.get("media_url") if mid == m["id"] else _call(
+            "INSTAGRAM_GET_IG_MEDIA", {"ig_media_id": mid, "fields": "id,media_url"}, IG_ACCOUNT).get("media_url")
+        files.append(_ig_download(url, os.path.join(d, f"img_{i}.jpg"), 1000))
+    rr = render_slideshow(files, "dark", os.path.join(d, "short"),  # noqa: F821 (xbe_reel.py)
+                          sound=sound_for_short(t.date(), slot if slot in SHORT_SLOTS else "midday"))  # noqa: F821
+    if not rr["ok"]:
+        raise RuntimeError("; ".join(rr["errors"]))
+    return rr["video"]
+
+
+def youtube_daily(dry_run=False):
+    """The 09:10 run (Simon 30/12-2026): every Instagram post since YT_DAILY_FROM that is not on YouTube yet goes up,
+    oldest first, at most YT_DAILY_MAX, never twice (the channel's public feed is checked first; a post older than
+    the feed reaches is never uploaded). Stops at the first failure. "missing_over_2_days" lists posts missing for
+    more than YT_MISSING_ALERT_HOURS - the only case that warrants a notification."""
+    out = {"dry_run": dry_run, "ok": False, "stage": "feed", "errors": [], "warnings": [], "uploads": []}
+    try:
+        titles, since = _yt_titles()
+        out["stage"] = "instagram"
+        now = now_cph()
+        todo = []
+        for m in sorted(fetch_media(40), key=lambda m: m["timestamp"]):
+            t = to_cph(parse_ts(m["timestamp"]))
+            if t.date() < YT_DAILY_FROM or since is None or parse_ts(m["timestamp"]) <= since:
+                continue
+            caption = _caption_from_ig(m.get("caption"))
+            if not caption or _norm_title(short_title(caption)) in titles:
+                continue
+            todo.append((m, t, slot_of(t), caption))
+        out["missing_before"] = len(todo)
+        out["stage"] = "upload"
+        done = set()
+        for m, t, slot, caption in todo[:YT_DAILY_MAX]:
+            label = f"{t:%d/%m %H:%M} {slot}"
             if dry_run:
-                shutil.rmtree(SHORT_DIR, ignore_errors=True)
-                sound = sound_for_short(now_cph().date(), slot)  # noqa: F821
-                rr = (render_slideshow(st["files"], st["theme"], SHORT_DIR, sound=sound) if slot == "midday"  # noqa: F821
-                      else render_reel(st["text"], st["style"], st["theme"], SHORT_DIR, sound=sound))  # noqa: F821
-                if not rr["ok"]:
-                    out["errors"] = rr["errors"]
-                    return out
-                out["video"] = upload(rr["video"])["url"]
-                out.update(ok=True, stage="dry_run_done", title=short_title(st["caption"]),
-                           video_seconds=rr["duration"], sound=rr.get("sound"))
-                return out
-            out["stage"] = "youtube"
+                out["uploads"].append(f"{label}: would upload \"{short_title(caption)[:60]}\"")
+                continue
             try:
-                yt, rr = _short_upload(slot, st)
-                out["video_seconds"], out["sound"] = rr["duration"], rr.get("sound")
+                path = _yt_video_from_ig(m, t, slot)
+                vid = upload(path)
+                res = _reel_youtube({"slot": slot, "caption": caption,
+                                     "video": {"name": vid["name"], "s3key": vid["s3key"]}})
             except Exception as ex:  # noqa: BLE001
-                out["errors"] = [str(ex)]
-                return out
-            out.update(ok=yt.startswith("ok"), stage="done", youtube=yt)
-        if slot == "midday" and not dry_run:
-            try:
-                out["_on_youtube"], out["_feed_since"] = _yt_titles()
-            except Exception as ex:  # noqa: BLE001
-                out["warnings"].append(f"YouTube feed not readable ({ex}) - no catch-up of missing Reels today")
-            _early_catchup(out)
-            if "_on_youtube" in out:
-                try:
-                    _reel_catchup(out, out["_on_youtube"], out.get("_feed_since"))
-                except Exception as ex:  # noqa: BLE001
-                    out["youtube_reels"] = [f"FAILED: {type(ex).__name__}: {ex}"]
-            out.pop("_on_youtube", None)
-            out.pop("_feed_since", None)
+                res = f"FAILED: {type(ex).__name__}: {ex}"
+            out["uploads"].append(f"{label}: {res}")
+            if not res.startswith("ok"):
+                break  # quota or other trouble - the next run tries again
+            done.add(m["id"])
+            titles.add(_norm_title(short_title(caption)))
+        left = [(m, t, slot) for m, t, slot, _ in todo if m["id"] not in done]
+        out["missing_after"] = 0 if dry_run else len(left)
+        out["missing_over_2_days"] = [] if dry_run else [
+            f"{t:%d/%m %H:%M} {slot}" for m, t, slot in left
+            if (now - t).total_seconds() > YT_MISSING_ALERT_HOURS * 3600]
+        out.update(ok=True, stage="done")
         return out
     except Exception as ex:  # noqa: BLE001
         out["errors"].append(f"{type(ex).__name__}: {ex}")

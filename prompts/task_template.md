@@ -98,7 +98,7 @@ Read r:
   "product_pin", "youtube" or "tiktok" starts with "FAILED", send ONE PushNotification
   "xBetterEverydayx: Instagram OK, <platform(s)> failed" with the error(s). Never call Pinterest,
   YouTube, Metricool or TikTok tools yourself.
-  "youtube" may say "deferred" (YouTube's shared quota was used up): that is fine - the next 13:00 run uploads it.
+  "youtube" says "deferred": that is fine - only the daily 09:10 YouTube run uploads to YouTube.
 - "ok" is false at any other stage: send a PushNotification "xBetterEverydayx {{SLOT}}: <stage>
   failed" with the errors. Do not run publish() again - it may already have posted.
 
@@ -112,9 +112,7 @@ print(json.dumps(short(SLOT), indent=1))
 ```
 If "youtube" starts with "FAILED", or "ok" is false, send ONE PushNotification "xBetterEverydayx {{SLOT}}:
 Instagram OK, YouTube Short failed" with the error. A Short failing never undoes the post.
-Before 10:00 "youtube" says "deferred": that is fine - the 13:00 run uploads the 07:00 Short. If "youtube_early"
-starts with "FAILED", send ONE PushNotification "xBetterEverydayx: the 07:00 YouTube Short failed" with the error.
-"youtube_reels" lists earlier evening Reels the 13:00 run caught up on YouTube: no notification for those.
+"youtube" says "deferred": that is fine - only the daily 09:10 YouTube run uploads to YouTube. No notification.
 
 ## 4. Finish
 On success: no notification. Do not send emails.

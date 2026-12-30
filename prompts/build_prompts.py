@@ -184,3 +184,11 @@ assert "@@" not in com and "{{" not in com
 with open(os.path.join(HERE, "community.md"), "w") as f:
     f.write(com)
 print("community", len(com), "chars")
+
+# One YouTube run a day at 09:10 (Simon 30/12-2026): the only routine that uploads to YouTube - youtube_daily()
+# in scripts/xbe_pipeline.py at the same pinned commit.
+yt = open(os.path.join(HERE, "youtube.tpl.md")).read().replace("@@BOOTSTRAP@@", boot)
+assert "{{" not in yt and "@@" not in yt
+with open(os.path.join(HERE, "youtube.md"), "w") as f:
+    f.write(yt)
+print("youtube", len(yt), "chars")

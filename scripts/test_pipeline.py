@@ -385,13 +385,10 @@ check("reel: Facebook gets the video with the Gumroad link", fbv and fbv[1]["pag
 pins = [c for c in calls if c[0] == "PINTEREST_CREATE_PIN"]
 yt = next((c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"), None)
 mc = [c for c in calls if c[0] == "METRICOOL_MCP_CREATE_SCHEDULED_POST"]
-check("reel: cover pinned (image URL, quotes board), YouTube Short public with #Shorts, after Facebook",
+check("reel: cover pinned (image URL, quotes board); YouTube left to the 09:10 run (no upload in the evening)",
       r["pinterest"] == "ok rp1" and len(pins) == 1 and pins[0][1]["media_source"]["source_type"] == "image_url"
-      and "r2.cloudflarestorage" in pins[0][1]["media_source"]["url"] and r["youtube"] == "ok https://youtube.com/shorts/yt1"
-      and yt[1]["privacyStatus"] == "public" and yt[1]["title"].endswith("#Shorts") and len(yt[1]["title"]) <= 100
-      and yt[1]["videoFile"]["s3key"] and "Link on our channel page." in yt[1]["description"]
-      and "gumroad.com" not in yt[1]["description"]
-      and names.index("FACEBOOK_CREATE_VIDEO_POST") < names.index("YOUTUBE_MULTIPART_UPLOAD_VIDEO"), (r, names))
+      and "r2.cloudflarestorage" in pins[0][1]["media_source"]["url"] and r["youtube"].startswith("deferred")
+      and yt is None, (r, names))
 d26 = dt.date(2026, 11, 26)
 if ns["tiktok_today"](d26):
     import json as _json
@@ -430,9 +427,9 @@ check("reel late: Instagram out, Facebook pending", r["ok"] and r["stage"] == "f
 fin = ns["finish"]("evening")
 names = [c[0] for c in calls]
 check("reel late: finish() does Facebook + the other platforms once, no second Instagram publish",
-      fin["stage"] == "done" and fin["facebook"].startswith("ok") and fin["youtube"].startswith("ok")
+      fin["stage"] == "done" and fin["facebook"].startswith("ok") and fin["youtube"].startswith("deferred")
       and names.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1 and names.count("FACEBOOK_CREATE_VIDEO_POST") == 1
-      and names.count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 1,
+      and names.count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 0,
       (fin, names))
 
 # the state is gone (new sandbox, nothing saved) -> "lost"
@@ -457,55 +454,77 @@ names = [c[0] for c in calls]
 check("reel publish error + Reel found: no retry", r["ok"] and names.count("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH") == 1
       and any("went out" in w for w in r["warnings"]), (r, names))
 
-# YouTube upload fails in the evening (shared quota used up, 22-25/12-2026) -> deferred, no push-worthy FAILED
-s = reel_script(**{"YOUTUBE_MULTIPART_UPLOAD_VIDEO": [RuntimeError("quotaExceeded")]})
-ns, calls, _ = load(s, now=at(20, 4), fake_reel=True)
-r = ns["publish"](EVENING, "evening")
-check("reel YouTube fails: IG ok, YouTube deferred to tomorrow 13:00 (not FAILED), TikTok still runs",
-      r["ok"] and r["stage"] == "done" and r["youtube"].startswith("deferred") and "quotaExceeded" in r["youtube"]
-      and r["tiktok"].startswith("ok"), r)
-
-# 13:00 catch-up: evening Reels missing on YouTube are uploaded from Instagram, oldest first, feed checked first
+# ---------------------------------------------------------------- YouTube: one daily run at 09:10 (Simon 30/12-2026)
 FEED["xml"] = ("<feed><title>x</title><entry><title>Already up there. #Shorts</title>"
                "<published>2026-11-23T20:00:00+00:00</published></entry>"
                "<entry><title>Some other title</title><published>2026-11-21T11:57:00+00:00</published></entry></feed>")
 R_UP = {"id": "r1", "media_type": "VIDEO", "timestamp": ts(2026, 11, 23, 19, 56), "caption": "Already up there.\n\n#x"}
 R_MISS1 = {"id": "r2", "media_type": "VIDEO", "timestamp": ts(2026, 11, 24, 19, 56),
            "caption": "Some people only call when they need you.\nSave this.\nLink in bio.\n\n#selfrespect #xbe"}
-R_MISS2 = {"id": "r3", "media_type": "VIDEO", "timestamp": ts(2026, 11, 25, 19, 57), "caption": "Second missing one.\n\n#a"}
-R_MISS3 = {"id": "r4", "media_type": "VIDEO", "timestamp": ts(2026, 11, 22, 19, 57), "caption": "Too old before start.\n\n#a"}
+R_CAR = {"id": "c3", "media_type": "CAROUSEL_ALBUM", "timestamp": ts(2026, 11, 25, 12, 56),
+         "caption": "A midday carousel.\n\n#a"}
 R_IMG = {"id": "i1", "media_type": "IMAGE", "timestamp": ts(2026, 11, 25, 6, 56), "caption": "A morning post.\n\n#a"}
-ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": [R_UP, R_MISS1, R_MISS2, R_MISS3, R_IMG]}],
-                     "INSTAGRAM_GET_IG_MEDIA": [{"id": "r", "media_url": "https://cdn.example/reel.mp4"}],
-                     "YOUTUBE_MULTIPART_UPLOAD_VIDEO": [{"video": {"id": "c1"}}, {"video": {"id": "c2"}}]},
-                    now=at(13, 6))
-ns["REEL_CATCHUP_FROM"] = dt.date(2026, 11, 23)
-o = {"warnings": []}
-ns["_reel_catchup"](o, *ns["_yt_titles"]())
+R_OLD = {"id": "r4", "media_type": "VIDEO", "timestamp": ts(2026, 11, 22, 19, 57), "caption": "Before the start.\n\n#a"}
+IG_MEDIA_D = [{"id": "x", "media_type": "VIDEO", "media_url": "https://cdn.example/reel.mp4",
+               "children": {"data": []}}]
+
+
+def yt_daily_ns(media, yt, now=None):
+    ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": media}], "INSTAGRAM_GET_IG_MEDIA": list(IG_MEDIA_D),
+                         "YOUTUBE_MULTIPART_UPLOAD_VIDEO": yt}, now=now or at(9, 12))
+    ns["YT_DAILY_FROM"] = dt.date(2026, 11, 23)
+    seen = []
+
+    def fake_show(paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None, sound=None):
+        seen.append(list(paths))
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "short.mp4"), "wb") as fh:
+            fh.write(b"x" * 1000)
+        return {"ok": True, "errors": [], "video": os.path.join(out_dir, "short.mp4"), "duration": 7.6, "sound": sound}
+    ns["render_slideshow"] = fake_show
+    return ns, calls, seen
+
+
+ns, calls, seen = yt_daily_ns([R_IMG, R_UP, R_CAR, R_MISS1, R_OLD], [{"video": {"id": f"d{i}"}} for i in range(5)])
+r = ns["youtube_daily"]()
 yts = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]
-check("catch-up: 2 missing evening Reels uploaded oldest first; the one on YouTube, the old one and images skipped",
-      o.get("youtube_reels") == ["24/11: ok https://youtube.com/shorts/c1", "25/11: ok https://youtube.com/shorts/c2"]
-      and len(yts) == 2 and yts[0][1]["title"].startswith("Some people only call")
-      and "#selfrespect" not in yts[0][1]["description"] and "Link on our channel page." in yts[0][1]["description"], o)
-o2 = {"warnings": []}
-ttl, since = ns["_yt_titles"]()
-ns["_reel_catchup"](o2, {ns["_norm_title"](y[1]["title"]) for y in yts} | ttl, since)
-check("catch-up: nothing is uploaded twice", "youtube_reels" not in o2
-      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 2, o2)
-ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": [R_MISS1, R_MISS2]}],
-                     "INSTAGRAM_GET_IG_MEDIA": [{"id": "r", "media_url": "https://cdn.example/reel.mp4"}],
-                     "YOUTUBE_MULTIPART_UPLOAD_VIDEO": [RuntimeError("quotaExceeded")]}, now=at(13, 6))
-ns["REEL_CATCHUP_FROM"] = dt.date(2026, 11, 23)
-o3 = {"warnings": []}
-ns["_reel_catchup"](o3, set(), dt.datetime(2026, 11, 20, tzinfo=dt.timezone.utc))
-check("catch-up: a failed upload stops the catch-up for today (quota) - one attempt only",
-      len(o3["youtube_reels"]) == 1 and o3["youtube_reels"][0].startswith("24/11: FAILED")
-      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, o3)
-o4 = {"warnings": []}
-ns["_reel_catchup"](o4, set(), dt.datetime(2026, 11, 25, 12, 0, tzinfo=dt.timezone.utc))
-check("catch-up: a Reel older than the feed reaches is never uploaded (the feed cannot prove it is missing)",
-      len(o4.get("youtube_reels", [])) == 1 and o4["youtube_reels"][0].startswith("25/11"), o4)
+check("09:10 run: every missing post goes up oldest first (Reel as video, 07/13 as slideshow); "
+      "the one on YouTube and the one before the start are skipped",
+      r["ok"] and [u.split(": ")[0] for u in r["uploads"]] == ["24/11 19:56 evening", "25/11 06:56 early",
+                                                                 "25/11 12:56 midday"]
+      and all(u.endswith(("ok https://youtube.com/shorts/d0", "ok https://youtube.com/shorts/d1",
+                          "ok https://youtube.com/shorts/d2")) for u in r["uploads"])
+      and len(yts) == 3 and yts[0][1]["title"].startswith("Some people only call") and len(seen) == 2
+      and "#selfrespect" not in yts[0][1]["description"] and "Link on our channel page." in yts[0][1]["description"]
+      and yts[0][1]["privacyStatus"] == "public" and r["missing_after"] == 0 and r["missing_over_2_days"] == [], r)
+ns, calls, seen = yt_daily_ns([R_MISS1, R_CAR], [RuntimeError("quotaExceeded")], now=at(9, 12, 27))
+r = ns["youtube_daily"]()
+check("09:10 run: a failed upload stops the run (one attempt); posts missing over 2 days are listed for a push",
+      r["ok"] and len(r["uploads"]) == 1 and "FAILED" in r["uploads"][0]
+      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1
+      and r["missing_over_2_days"] == ["24/11 19:56 evening"], r)
+ns, calls, seen = yt_daily_ns([R_MISS1, R_CAR], [{"video": {"id": "z"}}])
+ns["YT_DAILY_MAX"] = 1
+r = ns["youtube_daily"]()
+check("09:10 run: at most YT_DAILY_MAX a run, the rest waits for tomorrow (not alarming before 2 days)",
+      len(r["uploads"]) == 1 and r["missing_after"] == 1 and r["missing_over_2_days"] == [], r)
+FEED_D = FEED["xml"]
+FEED["xml"] = ("<feed><entry><title>X</title><published>2026-11-25T08:00:00+00:00</published></entry></feed>")
+ns, calls, seen = yt_daily_ns([R_MISS1, R_CAR], [{"video": {"id": "z"}}])
+r = ns["youtube_daily"]()
+check("09:10 run: a post older than the feed reaches is never uploaded (the feed cannot prove it is missing)",
+      [u.split(": ")[0] for u in r["uploads"]] == ["25/11 12:56 midday"], r)
+FEED["xml"] = FEED_D
+ns, calls, seen = yt_daily_ns([R_MISS1], [{"video": {"id": "z"}}])
+r = ns["youtube_daily"](dry_run=True)
+check("09:10 run dry: lists what it would upload, uploads nothing",
+      r["ok"] and r["uploads"] and "would upload" in r["uploads"][0]
+      and not [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"], r)
 FEED["xml"] = None
+ns, calls, seen = yt_daily_ns([R_MISS1], [{"video": {"id": "z"}}])
+r = ns["youtube_daily"]()
+check("09:10 run: feed not readable -> nothing uploaded, error reported", not r["ok"] and r["errors"]
+      and not [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"], r)
 
 # Facebook video fails and nothing appeared -> FAILED, no second copy
 s = reel_script(**{"FACEBOOK_CREATE_VIDEO_POST": [RuntimeError("upload failed")], "FACEBOOK_GET_PAGE_POSTS": [{"data": []}]})
@@ -695,22 +714,19 @@ r = ns["publish"](EARLY, "early")
 check("shorts: publish (early) saves the Short, does not upload it", r["short"].startswith("pending")
       and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls], r)
 r0 = ns["short"]("early")
+ns["now_cph"] = lambda: at(13, 5)
 r0b = ns["short"]("early")
-check("shorts: at 07:05 the early Short waits for YouTube's quota reset (09:00) - nothing uploaded, no error",
+check("shorts: the 07:00 run never uploads to YouTube (the 09:10 run does) - deferred, no error, at any hour",
       r0["ok"] and r0["youtube"].startswith("deferred") and r0b["youtube"].startswith("deferred")
       and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls], (r0, r0b))
-ns["now_cph"] = lambda: at(13, 5)
+ns["YT_ONLY_DAILY"] = False  # the direct path stays for when xBE has its own Google project
 r1 = ns["short"]("early")
 r2 = ns["short"]("early")
 yt = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]
-check("shorts: after 10:00 the early Short goes on YouTube exactly once, public, #Shorts title, Reel animation", r1["ok"]
-      and r1["youtube"] == "ok https://youtube.com/shorts/yt7" and r2["youtube"] == r1["youtube"] and len(yt) == 1
-      and yt[0][1]["privacyStatus"] == "public" and yt[0][1]["title"].endswith("#Shorts")
+check("shorts (direct path): the early Short goes on YouTube exactly once, public, #Shorts title, Reel animation",
+      r1["ok"] and r1["youtube"] == "ok https://youtube.com/shorts/yt7" and r2["youtube"] == r1["youtube"]
+      and len(yt) == 1 and yt[0][1]["privacyStatus"] == "public" and yt[0][1]["title"].endswith("#Shorts")
       and ns["_last_sound"] == ns["sound_for_short"](at(7, 5).date(), "early"), (r1, r2))
-o = {"warnings": []}
-ns["_early_catchup"](o)
-check("shorts: the 13:00 catch-up skips an early Short that is already up", "youtube_early" not in o
-      and len([c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, o)
 check("shorts: evening needs none, no saved post -> lost", ns["short"]("evening")["youtube"].startswith("not needed")
       and load(now=at(13, 5))[0]["short"]("midday")["stage"] == "lost")
 st = ns["_load_key"](ns["_short_key"]("early"))
@@ -719,13 +735,7 @@ ns["_save_reel"](st)
 r3 = ns["short"]("early")
 check("shorts: a cut-off upload is never repeated", not r3["ok"] and r3["warnings"] and len(
       [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"]) == 1, r3)
-EARLY_IG = {"id": "e1", "caption": "Proof beats motivation.\nShow up anyway.\nReady to stop waiting? Link in bio.\n\n"
-            "#motivation #xbettereverydayx", "timestamp": ts(2026, 11, 26, 7, 2), "media_type": "IMAGE",
-            "like_count": 0, "comments_count": 0, "permalink": "pe"}
-s_mid = dict(OK_SCRIPT, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt13"}}, {"video": {"id": "yt07"}}],
-             INSTAGRAM_GET_IG_USER_MEDIA=[{"data": MEDIA}, {"data": [EARLY_IG] + MEDIA}],
-             INSTAGRAM_GET_IG_MEDIA=OK_SCRIPT["INSTAGRAM_GET_IG_MEDIA"] + [
-                 {"id": "e1", "media_type": "IMAGE", "media_url": "https://cdn.example/e1.jpg"}])
+s_mid = dict(OK_SCRIPT, YOUTUBE_MULTIPART_UPLOAD_VIDEO=[{"video": {"id": "yt13"}}])
 ns, calls, _ = load({k: list(v) for k, v in s_mid.items()}, now=at(13, 5), fake_reel=True)
 seen = {}
 
@@ -741,18 +751,16 @@ def fake_slideshow(paths, theme_name="dark", out_dir="/tmp/xbe_short", seed=None
 
 ns["render_slideshow"] = fake_slideshow
 r = ns["publish"](MORNING, "midday")
+r1 = ns["short"]("midday")
+check("shorts: the 13:00 run never uploads to YouTube either (no catch-up any more)", r["ok"] and r1["ok"]
+      and r1["youtube"].startswith("deferred") and "YOUTUBE_MULTIPART_UPLOAD_VIDEO" not in [c[0] for c in calls],
+      (r, r1))
+ns["YT_ONLY_DAILY"] = False
 shutil.rmtree(ns["OUT_DIR"], ignore_errors=True)  # the Short must not depend on /tmp/xbe_out surviving
 r1 = ns["short"]("midday")
-check("shorts: midday carousel -> slideshow of the 3 kept slides -> YouTube once", r["ok"] and r1["ok"]
+check("shorts (direct path): midday carousel -> slideshow of the 3 kept slides -> YouTube once", r1["ok"]
       and len(seen["all"][0]) == 3 and all(os.path.exists(x) for x in seen["all"][0])
-      and r1["youtube"] == "ok https://youtube.com/shorts/yt13", (r, r1))
-check("shorts: the 13:00 run also uploads the deferred 07:00 Short (state lost -> rebuilt from Instagram)",
-      r1.get("youtube_early", "").startswith("ok") and [c[0] for c in calls].count("YOUTUBE_MULTIPART_UPLOAD_VIDEO") == 2
-      and len(seen["paths"]) == 1 and any(c[0] == "INSTAGRAM_GET_IG_MEDIA" and "media_url" in c[1]["fields"]
-                                          for c in calls), (r1, [c[0] for c in calls]))
-ycap = [c for c in calls if c[0] == "YOUTUBE_MULTIPART_UPLOAD_VIDEO"][-1][1]
-check("shorts: the rebuilt 07:00 Short keeps the caption, drops the hashtags", "#motivation" not in ycap["description"]
-      and ycap["title"].startswith("Proof beats"), ycap)
+      and r1["youtube"] == "ok https://youtube.com/shorts/yt13", r1)
 ns, calls, _ = load({"INSTAGRAM_GET_IG_USER_MEDIA": [{"data": MEDIA}]}, now=at(13, 5), fake_reel=True)
 ns["render_slideshow"] = fake_slideshow
 r = ns["publish"](MORNING, "midday", dry_run=True)
@@ -1023,8 +1031,9 @@ fbm = next(c for c in calls if c[0] == "FACEBOOK_CREATE_MULTI_PHOTO_POST")
 check("end slide: the carousel gets a 4th slide on Instagram and Facebook, verify expects 4",
       r["ok"] and r.get("end_slide") == "habits" and len(car[1]["child_image_files"]) == 4
       and len(fbm[1]["photo_urls"]) == 4 and not any(w.startswith("verify") for w in r["warnings"]), r)
+ns["YT_ONLY_DAILY"] = False
 ns["short"]("midday")
-check("end slide: the YouTube slideshow gets the plain version (no 'comment PROOF')",
+check("end slide (direct path): the YouTube slideshow gets the plain version (no 'comment PROOF')",
       len(seen_es.get("paths", [])) == 4 and seen_es["paths"][-1].endswith(".jpg"), seen_es)
 s_e2 = dict(s, INSTAGRAM_CREATE_CAROUSEL_CONTAINER=[{"id": "c9"}],
             INSTAGRAM_GET_IG_MEDIA=[{"id": "m3", "media_type": "CAROUSEL_ALBUM", "permalink": "p",
