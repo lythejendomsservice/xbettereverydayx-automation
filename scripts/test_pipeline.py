@@ -962,8 +962,11 @@ cns["PROMO"]["active"] = False
 
 com_md = open(os.path.join(ROOT, "prompts", "community.md")).read()
 check("community.md: pins xbe_community.py in both cells, act() once, never calls platform tools directly",
-      com_md.count('"scripts/xbe_community.py"') == 2 and com_md.count("HASH MISMATCH") == 2 and "act(PLAN)" in com_md
+      com_md.count('"scripts/xbe_community.py"') == 2 and com_md.count("HASH MISMATCH") == 3 and "act(PLAN)" in com_md
       and "ONCE" in com_md and "@@" not in com_md)
+check("community.md: the morning run (09:10) is the only YouTube upload - pinned pipeline, youtube_daily() once",
+      com_md.count('"scripts/xbe_pipeline.py"') == 1 and com_md.count("youtube_daily()") == 1
+      and "before 14:00" in com_md and "STOP" in com_md)
 
 # ---------------------------------------------------------------- discount line in the IG/FB text (6/12-2026)
 wp, D = ns["with_promo"], dt.date(2026, 12, 6)
