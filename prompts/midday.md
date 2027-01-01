@@ -17,7 +17,7 @@ loading lines - never call a function without them (the sandbox is shared with o
 ## 1. Load the pipeline and check whether to post (one cell, exactly as written)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "77506af48fceea54401817f0fdfef02204785a57"
+XBE_COMMIT = "5840e50bebe30dd1bbbe56c0dadebbe1a81bcbcb"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
@@ -84,8 +84,7 @@ it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop wait
 product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
 it into the Linktree or product link on Facebook, points YouTube to the channel page and leaves it out where
 links do not work.)
-Never mention discounts, codes or "comment X" yourself - until Dec 31 the code adds the one discount line where
-it belongs.
+Never mention discounts, codes or "comment X" yourself.
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 
@@ -104,7 +103,7 @@ grammatically perfect English, on-brand, valuable? If not, rewrite.
 ## 3. Publish (one cell)
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "77506af48fceea54401817f0fdfef02204785a57"
+XBE_COMMIT = "5840e50bebe30dd1bbbe56c0dadebbe1a81bcbcb"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
@@ -150,7 +149,7 @@ After "ok" is true, run this cell ONCE - never twice, even if it fails. It turns
 YouTube Short (the quote animated, or the carousel as a slideshow) and uploads it at most once:
 ```python
 import hashlib, json, urllib.request
-XBE_COMMIT = "77506af48fceea54401817f0fdfef02204785a57"
+XBE_COMMIT = "5840e50bebe30dd1bbbe56c0dadebbe1a81bcbcb"
 XBE_FILES = {"prompts/renderer_inline.py": "8699aa2d573c2858baaae63d94d22f9998f6bc262f9c279051e4dd07de1d72a8",
              "scripts/xbe_reel.py": "1dff36df0bede2b9c7b61502047783a6ea21d1be796a6bc2132c1dd2b508d43c",
              "scripts/xbe_endslide.py": "27ae97aa7994c15ae3382225d7924c7f98716d7e7deab5d12319ee3eb52275dc",
