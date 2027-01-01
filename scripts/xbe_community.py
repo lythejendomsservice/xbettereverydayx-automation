@@ -32,9 +32,9 @@ MAX_REPLIES = 10           # per platform per run
 STATE_DIRS = ["/mnt/files/xbe_state", "/tmp/xbe_state"]
 
 # Simon 5/12-2026: 50 % until New Year, "comment a word, get the code by DM". Both shops have NOZERO50 (Gumroad 5/12,
-# Etsy 5/12 until 31/12) and the DM was tested on Simon's own comment 6/12-2026.
+# Etsy 5/12 until 31/12) and the DM was tested on Simon's own comment 6/12-2026. Ended 1/1-2027: code deleted on Gumroad.
 PROMO = {
-    "active": True,
+    "active": False,
     "word": "PROOF",
     "code": "NOZERO50",
     "until": "2026-12-31",

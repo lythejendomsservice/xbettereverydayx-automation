@@ -59,8 +59,7 @@ it, never pushy, e.g. "Serious about change? Link in bio." / "Ready to stop wait
 product day, the product line below IS that last line - never two "Link in bio." lines. (The code turns
 it into the Linktree or product link on Facebook, points YouTube to the channel page and leaves it out where
 links do not work.)
-Never mention discounts, codes or "comment X" yourself - until Dec 31 the code adds the one discount line where
-it belongs.
+Never mention discounts, codes or "comment X" yourself.
 Hashtags: 5-10, niche and relevant to today's topic, always include #xbettereverydayx, vary them
 from day to day, no generic spam (#winner, #grindculture, #follow4follow...).
 

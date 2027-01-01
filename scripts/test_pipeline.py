@@ -869,7 +869,7 @@ check("prompts: the pipeline is loaded fresh in every cell (no 'already loaded' 
 cns = {"__name__": "xbe_community_test"}
 exec(open(os.path.join(ROOT, "scripts", "xbe_community.py")).read(), cns)
 cns["STATE_DIRS"] = [tempfile.mkdtemp(prefix="xbe_comm_")]
-check("community: the promo is switched on (tested 6/12, both shops have the code)", cns["PROMO"]["active"] is True)
+check("community: the promo is switched off (ended 31/12-2026, code deleted 1/1-2027)", cns["PROMO"]["active"] is False)
 cns["PROMO"]["active"] = False
 NOW_C = dt.datetime(2026, 12, 6, 19, 40, tzinfo=dt.timezone.utc)
 CF = {
